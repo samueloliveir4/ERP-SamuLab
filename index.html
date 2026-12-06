@@ -334,6 +334,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
 .p-seletor .linha-sel { display: flex; gap: 12px 32px; flex-wrap: wrap; justify-content: flex-end; }
 .p-seletor select#pCategoria { width: 168px; }
 .p-cartao .p-sub { font-size: 12px; color: var(--muted); }
+.p-cartao .p-pct { font-size: 15px; font-weight: 600; letter-spacing: 0; }
+.p-cartao .valor:has(.p-pct) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }      /* sem espaço, a % passa para baixo */      /* % da margem: ao lado do valor, mais pequena */
 .p-seletor .custom { display: flex; align-items: flex-end; gap: 16px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
 .p-seletor .custom .campo { width: 160px; }
 .p-seletor .custom input { width: 100%; }
@@ -351,8 +353,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
 .p-par.p12 { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 .p-tema { display: grid; gap: 16px; }
 .painel .p-tema > .tit-tema { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--hairline); color: var(--muted); font-size: 15px; font-weight: 700; }
-.p-topo { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; }
-.p-cartoes { display: grid; grid-template-rows: repeat(3, 1fr); gap: 16px; }
+.p-topo { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 24px; }
+.p-cartoes { display: grid; grid-template-rows: repeat(4, 1fr); gap: 16px; }
 .p-cartao { border: 1px solid var(--hairline); background: var(--surface-card); padding: 16px; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; }
 .p-cartao .nome { font-size: 13px; color: var(--cartao-nome); font-weight: 700; }      /* pedido do dono: nomes dos cartões a verde-claro e bold */
 .p-cartao .valor { font-size: 30px; font-weight: 700; color: var(--on-dark); letter-spacing: -0.5px; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -403,7 +405,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
   .p-par.p12 .info.dir::after { left: -8px; right: auto; } }      /* um bloco por linha: a dica abre para a direita */
 @media (max-width: 1199px) { .p-par, .p-par.p12 { grid-template-columns: 1fr; }      /* abaixo de 1200 px, lado a lado ficava estreito e cortava os nomes */
   .painel .info.dir::after { left: -8px; right: auto; } }      /* um bloco por linha: o «i» fica à esquerda e a dica abre para a direita */
-@media (max-width: 899px) { .p-topo { grid-template-columns: 1fr; } .p-cartoes { grid-template-rows: none; grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 899px) { .p-topo { grid-template-columns: 1fr; } .p-cartoes { grid-template-rows: none; grid-template-columns: repeat(2, 1fr); } }
 
 /* ---------- Vendas ---------- */
 .vendas { padding: 24px 0 64px; display: grid; gap: 24px; }
@@ -1306,6 +1308,12 @@ window.criarDB = ({ nuvem, local, conta: contaNuvem, agora = () => new Date(), p
       consumos: [...cs.map(({ venda_linha_id, ...c }) => c), ...reps.map(r => ({ data: r.data, material_id: r.material_id, quantidade: r.quantidade, custo_unitario: r.custo_unitario }))],
     };
   }
+  // «Desde o início» do Painel: a data mais antiga das vendas, entradas e lotes de usados que contam (null sem registos).
+  async function primeiraData() {
+    await ler();
+    const ds = [...regs('vendas'), ...regs('entradas'), ...regs('lotes_usados')].filter(r => !r.anulada && r.data).map(r => r.data);
+    return ds.length ? ds.reduce((a, b) => (b < a ? b : a)) : null;
+  }
   // Sugestões para o campo «Vendedor»: valores distintos de vendedor (todas as vendas, por id).
   async function vendedoresConhecidos() {
     await ler();
@@ -1515,7 +1523,7 @@ window.criarDB = ({ nuvem, local, conta: contaNuvem, agora = () => new Date(), p
            tornarPreferencial, recalcularBomDoMaterial,
            listarEntradas, criarEntrada, atualizarEntrada, anularEntrada, desanularEntrada, movimentosStock, entradasParaCusto,
            criarAcerto, anularAcerto, desanularAcerto,
-           dadosPainel, vendedoresConhecidos, listarVendas, gravarVenda, anularVenda, desanularVenda,
+           dadosPainel, primeiraData, vendedoresConhecidos, listarVendas, gravarVenda, anularVenda, desanularVenda,
            listarLotesUsados, criarLoteUsado, atualizarLoteUsado, anularLoteUsado, desanularLoteUsado, fecharLoteUsado, reabrirLoteUsado,
            listarReparacoes, criarReparacao, anularReparacao, desanularReparacao, linhasDeLotes,
            lerDefinicoes, gravarDefinicoes, exportarCopia, validarCopia, planoReposicao, reporCopia };
@@ -2439,6 +2447,8 @@ function saldoLote(lote, reparacoes, linhasLote) {
   return { pago: lote.preco_pago, reparacoes: reps, recebido, saldo: r2(recebido - lote.preco_pago - reps),
     vendido: [...ls].sort((x, y) => x.data.localeCompare(y.data)).map(l => ({ data: l.data, descricao: l.descricao || '' })) };
 }
+// data em que o lote ficou vendido por completo: a da última venda (sem vendas, a do fecho)
+const fimDoLote = (lote, vendido) => vendido && vendido.length ? fdata(vendido.at(-1).data) : fdataTs(lote.fechado_em);
 // Linhas que contam: as do lote válido; numa venda incompleta, as do lote da linha mais recente.
 function linhasDoLote(venda, linhas) {
   const ls = linhas.filter(l => l.venda_id === venda.id);
@@ -2501,11 +2511,12 @@ function somarPorArtigo(linhas, artigoDe) {
 // Variações (Preços): exatamente o limite (definição limite_precos, em %) entra.
 const passaLimite = (v, limite = def.limite_precos / 100) => r6(v) >= r6(limite);
 
-/** @returns {Periodo} 3m e 12m = dia a seguir a mesesAntes(hoje, n) (que limita ao fim do mês). */
-function periodoPreset(chave, hojeISO) {
+/** @returns {Periodo} 3m e 12m = dia a seguir a mesesAntes(hoje, n) (que limita ao fim do mês); tudo = desde inicioISO (1.º registo). */
+function periodoPreset(chave, hojeISO, inicioISO) {
   const de = chave === '7d' ? diasAntes(hojeISO, 6) : chave === '30d' ? diasAntes(hojeISO, 29)
     : chave === '3m' ? diaSeguinte(mesesAntes(hojeISO, 3)) : chave === '12m' ? diaSeguinte(mesesAntes(hojeISO, 12))
-    : chave === 'ano' ? hojeISO.slice(0, 4) + '-01-01' : null;
+    : chave === 'ano' ? hojeISO.slice(0, 4) + '-01-01'
+    : chave === 'tudo' ? (inicioISO && inicioISO < hojeISO ? inicioISO : hojeISO) : null;
   if (!de) throw new Error(`Período desconhecido: ${chave}`);
   return { de, ate: hojeISO };
 }
@@ -3379,8 +3390,8 @@ window.LotesUsados = (() => {
       el('div', { class: 'campo' }, el('label', { class: 'label', for: p + 'Data' }, 'Data'), mk('Data', { type: 'date', value: s.data, max: hoje() }, 'data')),
       el('div', { class: 'campo' }, el('label', { class: 'label', for: p + 'Preco' }, 'Preço pago (€)'), mk('Preco', { value: s.preco, inputMode: 'decimal', autocomplete: 'off' }, 'preco')));
   }
-  const estadoLote = l => l.anulada ? `anulado por ${l.anulada_por} em ${fdataTs(l.anulada_em)}`
-    : l.fechado ? `vendido por completo em ${fdataTs(l.fechado_em)}`
+  const estadoLote = (l, vendido) => l.anulada ? `anulado por ${l.anulada_por} em ${fdataTs(l.anulada_em)}`
+    : l.fechado ? `vendido por completo em ${fimDoLote(l, vendido)}`
     : 'aberto' + (l.corrigida_por ? ` · corrigido por ${l.corrigida_por} em ${fdataTs(l.corrigida_em)}` : '');
 
   function desenhar() {
@@ -3397,7 +3408,7 @@ window.LotesUsados = (() => {
     const lista = lotes.filter(l => verFechados || (!l.fechado && !l.anulada))
       .sort((a, b) => (!!(a.fechado || a.anulada) - !!(b.fechado || b.anulada)) || b.data.localeCompare(a.data) || String(b.criado_em).localeCompare(String(a.criado_em)));
     const linhas = lista.map(l => {
-      const s = saldoLote(l, reps, vendas), est = estadoLote(l);
+      const s = saldoLote(l, reps, vendas), est = estadoLote(l, s.vendido);
       const acoes = l.anulada ? (gestor() ? [lnk('desfazer anulação', () => mudar(l, 'desanular'))] : [])
         : [lnk('reparação', () => abrirReparacao(l)), podeCorrigir(l) ? lnk('corrigir', () => corrigir(l)) : null,
            podeCorrigir(l) ? (l.fechado ? lnk('reabrir', () => mudar(l, 'reabrir')) : lnk('fechar', () => mudar(l, 'fechar'))) : null,
@@ -4708,7 +4719,7 @@ function avisoCopia() {
 const Painel = (() => {
   const NAO_CARREGOU = 'Não foi possível carregar. Tentar novamente.';
   // Opções dos seletores com a primeira palavra em maiúscula (regra do dono, 2026-12-01).
-  const OPCOES = [['7d', 'Últimos 7 dias'], ['30d', 'Últimos 30 dias'], ['3m', 'Últimos 3 meses'], ['12m', 'Últimos 12 meses'], ['ano', 'Este ano'], ['custom', 'Datas à escolha']];
+  const OPCOES = [['7d', 'Últimos 7 dias'], ['30d', 'Últimos 30 dias'], ['3m', 'Últimos 3 meses'], ['12m', 'Últimos 12 meses'], ['ano', 'Este ano'], ['tudo', 'Desde o início'], ['custom', 'Datas à escolha']];
   const AGRUPS = [['dia', 'Dia'], ['semana', 'Semana'], ['mes', 'Mês']];
   let artigos = [], bom = { linhas: [], alternativas: [] }, mov = { entradas: [], acertos: [], consumos: [] }, entradas = [], dados = { linhas: [], consumos: [] };
   // Lotes de usados (spec Lotes de usados): categoria do filtro (não se guarda; ao abrir começa em «Todas») e dados dos lotes.
@@ -4823,7 +4834,10 @@ const Painel = (() => {
     const comMov = new Set(noPeriodo(lu, p).map(l => l.lote_usado_id));
     const lotesP = usados.lotes.filter(l => !l.anulada && comMov.has(l.id)).sort((x, y) => (!!x.fechado - !!y.fechado) || y.data.localeCompare(x.data))
       .map(l => ({ lote: l, ...saldoLote(l, usados.reps, usados.vendas) }));
-    calc = { p, ls, t, cons, ferr, stock, lucro: r2(t.margem - (cons ? cons.valor : 0) - (ferr || 0)), abaixo: abaixoDoMinimo(artigos, stock, minimos),
+    // saldo: vendas − entradas − lotes de usados comprados, com data no período (dinheiro; não depende da categoria)
+    const saldo = r2(noPeriodo(todasL, p).reduce((s, l) => s + fatDaLinhaP(l), 0) - noPeriodo(entradas, p).reduce((s, e) => s + e.quantidade * e.preco_unitario, 0)
+      - noPeriodo(usados.lotes.filter(l => !l.anulada), p).reduce((s, l) => s + l.preco_pago, 0));
+    calc = { p, ls, t, cons, ferr, stock, saldo, lucro: r2(t.margem - (cons ? cons.valor : 0) - (ferr || 0)), abaixo: abaixoDoMinimo(artigos, stock, minimos),
       vendidos: produtosVendidos(ls, artigoDe, { porLote: categoria === 'usados', loteDe }), consumidos: maisConsumidos(dados.consumos, stock, p),
       compras: categoria === 'usados' ? [] : comprasASubir(entradas, artigoDe, p), margens: margemAEncolher(ls, lsAnt, artigoDe),
       fatUsados: r2(noPeriodo(lu, p).reduce((s, l) => s + fatDaLinhaP(l), 0)), lotesP };
@@ -4835,7 +4849,8 @@ const Painel = (() => {
     const s = el('select', { id: 'pPeriodo', 'aria-label': 'Período', onchange: e => {
       chave = e.target.value; erroDatas = '';
       if (chave === 'custom') { datas.de = datas.de || p.de; datas.ate = datas.ate || p.ate; desenharSeletor(); $('pDe')?.focus(); return; }
-      aplicar(periodoPreset(chave, hoje()), chave);
+      if (chave === 'tudo') { ++carga; fecharGrafico(); caixa().replaceChildren(el('p', { class: 'vazio' }, 'A carregar…')); }      // lê a 1.ª data antes de carregar
+      periodoDe(chave).then(np => { if (chave === e.target.value) aplicar(np, chave); });
     } }, OPCOES.map(([v, t]) => el('option', { value: v, selected: v === chave }, t)));
     // Categoria: muda só o cálculo (os dados já estão carregados)
     const sc = el('select', { id: 'pCategoria', 'aria-label': 'Categoria', onchange: e => { categoria = e.target.value; if (calc) { calcular(); desenharPainel(); } } },
@@ -4860,6 +4875,12 @@ const Painel = (() => {
         el('div', { class: 'campo' }, el('label', { class: 'label', for: 'pAte' }, 'Até'), ate), ok), erro);
     }
     $('pSeletor').replaceChildren(...partes);
+  }
+  // «Desde o início» precisa da data do 1.º registo; sem a conseguir ler, começa hoje.
+  async function periodoDe(ch) {
+    let ini = null;
+    if (ch === 'tudo') try { ini = await DB.primeiraData(); } catch { ini = null; }
+    return periodoPreset(ch, hoje(), ini);
   }
   function aplicar(p, ch) {
     periodo = p; chavePeriodo = ch; chave = ch; agrup = agrupamentoSugerido(p); erroDatas = '';
@@ -4904,15 +4925,17 @@ const Painel = (() => {
   function desenharPainel() {
     if (naoVisivel()) return;
     const c = calc, t = c.t, p = c.p, nDias = diasDoPeriodo(p);
-    const cartao = (nome, valor, neg, alvo, dica, sub) => el('div', { class: 'p-cartao' }, el('span', { class: 'nome' }, nome, dica ? info(dica) : null),
-      el('span', { class: 'valor' + (neg ? ' neg' : alvo ? ' alvo' : '') }, valor), sub ? el('span', { class: 'p-sub' }, sub) : null);
+    const cartao = (nome, valor, neg, dica, sub, extra) => el('div', { class: 'p-cartao' }, el('span', { class: 'nome' }, nome, dica ? info(dica) : null),
+      el('span', { class: 'valor' + (neg ? ' neg' : '') }, valor, extra), sub ? el('span', { class: 'p-sub' }, sub) : null);
     const dicaAlvo = def.margem_alvo != null ? `Margem-alvo: ${fmt(def.margem_alvo, 0, 0)} %. Valores inferiores são assinalados a amarelo.` : null;
     const comUsados = categoria === 'todas' || categoria === 'usados';
     const dicaUsados = comUsados ? 'Nos lotes de usados, o preço pago conta na data de compra e cada reparação na sua data. Num período com uma compra e sem vendas, a margem desce.' : null;
     const topo = el('section', { class: 'p-topo' },
-      el('div', { class: 'p-cartoes' }, cartao('Faturação', eur(t.faturacao), false, false, null, categoria === 'todas' && c.fatUsados ? `dos quais usados: ${eur(c.fatUsados)}` : null),
-        cartao('Margem Bruta do Produto', eur(t.margem), t.margem < 0, false, dicaUsados),
-        cartao('Margem Bruta do Produto (%)', fpct(t.margem, t.faturacao), t.faturacao && t.margem < 0, abaixoDoAlvo(t.margem, t.faturacao), dicaAlvo)),
+      el('div', { class: 'p-cartoes' }, cartao('Faturação', eur(t.faturacao), false, null, categoria === 'todas' && c.fatUsados ? `dos quais usados: ${eur(c.fatUsados)}` : null),
+        cartao('Margem Bruta do Produto', eur(t.margem), t.margem < 0, [dicaUsados, dicaAlvo].filter(Boolean).join(' ') || null, null,
+          t.faturacao ? el('span', { class: 'p-pct' + (abaixoDoAlvo(t.margem, t.faturacao) && t.margem >= 0 ? ' alvo' : '') }, ` (${fpct(t.margem, t.faturacao)})`) : null),
+        cartao('Lucro', eur(c.lucro), c.lucro < 0, 'Margem bruta do produto menos consumíveis (rateados) e ferramentas. O detalhe está em «Lucro do Período».'),
+        cartao('Saldo', eur(c.saldo), c.saldo < 0, 'Vendas menos compras (entradas e lotes de usados) com data dentro do período. Não depende da categoria.')),
       el('div', { class: 'p-bloco p-grafico' },
         el('div', { class: 'legenda' }, ...[['var(--grafico-custo)', 'Custo Produtivo', ''], ['var(--grafico-margem)', 'Margem Bruta do Produto', ''], ['var(--grafico-linha)', 'Margem Bruta do Produto (%)', 'linha']]
           .map(([cor, nome, tipo]) => el('span', { class: 'leg' }, el('i', { class: 'amostra ' + tipo, style: `background:${cor}` }), nome))),
@@ -4979,7 +5002,7 @@ const Painel = (() => {
     const tabLotes = !comUsados ? null : el('section', { class: 'p-bloco' }, el('h3', {}, 'Lotes de Usados', infoP('Lotes com algum movimento no período; os valores são os de toda a vida do lote.', 'esq')),
       tabela([{ t: 'Código', w: '80px' }, { t: 'Compra', w: '104px' }, { t: 'Descrição' }, { t: 'Pago', n: true, w: '104px' }, { t: 'Reparações', n: true, w: '112px' },
         { t: 'Recebido', n: true, w: '112px' }, { t: 'Saldo', n: true, w: '112px' }, { t: 'Estado', w: '230px' }],
-        c.lotesP.map(x => { const est = x.lote.fechado ? `vendido por completo em ${fdataTs(x.lote.fechado_em)}` : 'aberto';
+        c.lotesP.map(x => { const est = x.lote.fechado ? `vendido por completo em ${fimDoLote(x.lote, x.vendido)}` : 'aberto';
           return el('tr', {}, el('td', { class: 'cod' }, x.lote.codigo), el('td', {}, fdata(x.lote.data)), el('td', { title: x.lote.descricao }, x.lote.descricao),
             el('td', { class: 'n' }, eur(x.pago)), el('td', { class: 'n' }, eur(x.reparacoes)), el('td', { class: 'n' }, eur(x.recebido)),
             el('td', { class: 'n ' + cls(x.saldo) }, (x.saldo > 0 ? '+' : '') + eur(x.saldo)), el('td', { title: est }, est)); }),
@@ -5019,7 +5042,7 @@ const Painel = (() => {
   async function abrir() {
     // Os «últimos N» e «este ano» acabam sempre hoje; datas à escolha ficam como foram aplicadas.
     if (chavePeriodo == null) { chavePeriodo = def.periodo_painel; periodo = null; calc = null; }
-    if (!periodo || chavePeriodo !== 'custom') periodo = periodoPreset(chavePeriodo, hoje());
+    if (!periodo || chavePeriodo !== 'custom') periodo = await periodoDe(chavePeriodo);
     if (calc == null) agrup = agrupamentoSugerido(periodo);
     chave = chavePeriodo; erroDatas = ''; categoria = 'todas';      // a categoria não se guarda: ao abrir começa em «Todas»
     desenharSeletor();
