@@ -542,7 +542,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
       <div class="filtros">
         <select id="aTipo" aria-label="Tipo">
           <option value="">Todos</option><option value="componente">Componente</option>
-          <option value="assembly">Assembly</option><option value="consumivel">Consumível</option>
+          <option value="assembly">Assembly</option><option value="consumivel">Consumível</option><option value="ferramenta">Ferramenta</option>
         </select>
         <label class="check"><input type="checkbox" id="aDesc"> mostrar descontinuados</label>
       </div>
@@ -855,7 +855,7 @@ const REGRAS = {
       _unico('vs_artigos_nome_unico', [_chaveNome]),
     ],
     checks: [
-      _chk('vs_artigos_tipo_check', r => _em(r.tipo, ['componente', 'assembly', 'consumivel'])),
+      _chk('vs_artigos_tipo_check', r => _em(r.tipo, ['componente', 'assembly', 'consumivel', 'ferramenta'])),
       _chk('vs_artigos_unidade_check', r => _em(r.unidade, _UNIDADES)),
       _chk('vs_artigos_equiv_un_check', r => _pos(r.equiv_un)),
       _chk('vs_artigos_equiv_kg_check', r => _pos(r.equiv_kg)),
@@ -2135,7 +2135,9 @@ function validarQuantidade(texto, unidade) {
   return { ok: true, valor: n };
 }
 /* ---------- tipos e unidades (partilhado pelos ecrãs) ---------- */
-const NOME_TIPO = { componente: 'Componente', assembly: 'Assembly', consumivel: 'Consumível' };
+const NOME_TIPO = { componente: 'Componente', assembly: 'Assembly', consumivel: 'Consumível', ferramenta: 'Ferramenta' };
+/** Consumíveis e ferramentas: só entradas — nunca à venda, nunca numa BOM, fora do stock. */
+const soEntradas = tipo => tipo === 'consumivel' || tipo === 'ferramenta';
 const UNIDADES_TODAS = ['un', 'kg', 'm'];
 const r6 = n => Math.round(n * 1e6) / 1e6;
 // equiv_X = quanto vale 1 unidade base em X (nulo = não se usa).
@@ -2557,6 +2559,11 @@ function consumiveisRateados(entradas, artigoDe, p, meses = def.meses_consumivei
   const gasto = r2(noPeriodo(entradas, janela).filter(e => artigoDe(e.artigo_id)?.tipo === 'consumivel').reduce((s, e) => s + e.quantidade * e.preco_unitario, 0));
   return { valor: r2(gasto / diasJanela * diasDoPeriodo(p)), gasto, janela, diasJanela };
 }
+/** Compras de ferramentas no período (Σ quantidade × preço unitário), pelo valor total na data da compra — sem rateio.
+ * @param {EntradaP[]} entradas @param {Periodo} p @returns {number} */
+function ferramentasDoPeriodo(entradas, artigoDe, p) {
+  return r2(noPeriodo(entradas, p).filter(e => artigoDe(e.artigo_id)?.tipo === 'ferramenta').reduce((s, e) => s + e.quantidade * e.preco_unitario, 0));
+}
 /** Por artigo, por faturação desc.; abaixoSugerido = 1 − preço líquido médio ÷ preco_sugerido (fração; sem sugerido → null).
  * Linhas de lotes de usados: numa só linha «Lotes de usados» ou, com porLote, uma por lote («U-0007 <descrição>»); sem sugerido.
  * @param {LinhaP[]} linhas
@@ -2590,7 +2597,7 @@ const CATEGORIAS = [['todas', 'Todas'], ['assemblies', 'Assemblies'], ['componen
 /** @returns {'assemblies'|'componentes'|'usados'} */
 const categoriaDe = (l, artigoDe) => l.lote_usado_id ? 'usados' : artigoDe(l.artigo_id)?.tipo === 'assembly' ? 'assemblies' : 'componentes';
 const daCategoria = (linhas, cat, artigoDe) => cat === 'todas' ? linhas : linhas.filter(l => categoriaDe(l, artigoDe) === cat);
-// Os consumíveis (rateados) contam todos nas assemblies (pedido do dono).
+// Os consumíveis (rateados) e as ferramentas contam todos nas assemblies (pedido do dono).
 const comConsumiveis = cat => cat === 'todas' || cat === 'assemblies';
 /** Consumos do período por material, por custo desc.; dias = dias de stock ao ritmo do período (stock ≤ 0 → null).
  * @param {ConsumoP[]} consumos @param {Map<string, number>} stock @param {Periodo} p
@@ -2658,7 +2665,7 @@ function abaixoDoMinimo(artigos, stock, minimos) {
 
 /* ---------- Artigos e BOM ---------- */
 const Artigos = (() => {
-  const TIPOS = ['componente', 'assembly', 'consumivel'];
+  const TIPOS = ['componente', 'assembly', 'consumivel', 'ferramenta'];
   const UNIDADES = UNIDADES_TODAS;
   const NAO_GRAVOU = 'Não foi possível guardar. Tentar novamente.';
   const NAO_CARREGOU = 'Não foi possível carregar. Tentar novamente.';
@@ -2746,7 +2753,7 @@ const Artigos = (() => {
       if (t === a.tipo) return { t, ok: true };
       if (movimentos) { notas.add('Não é possível mudar: o artigo já tem movimentos.'); return { t, ok: false }; }
       if (t === 'componente' && a.tipo === 'assembly' && temBom(a.id)) { notas.add('Não é possível mudar para Componente: a assembly tem BOM.'); return { t, ok: false }; }
-      if (t === 'consumivel' && (emBom(a.id) || temBom(a.id))) { notas.add('Não é possível mudar para Consumível: o artigo está numa BOM.'); return { t, ok: false }; }
+      if (soEntradas(t) && (emBom(a.id) || temBom(a.id))) { notas.add(`Não é possível mudar para ${NOME_TIPO[t]}: o artigo está numa BOM.`); return { t, ok: false }; }
       return { t, ok: true };
     });
     return { op, nota: [...notas].join(' ') };
@@ -2774,9 +2781,9 @@ const Artigos = (() => {
     const tipoSel = el('select', { id: 'fTipo' }, op.map(o => el('option', { value: o.t, selected: o.t === a.tipo, disabled: !o.ok }, NOME_TIPO[o.t])));
     const travaUn = movimentos || emBom(a.id);
     const unSel = el('select', { id: 'fUnidade', disabled: travaUn }, UNIDADES.map(u => el('option', { value: u, selected: u === a.unidade }, u)));
-    // Consumível nunca está à venda; mudar a unidade base limpa as equivalências (deixam de fazer sentido).
+    // Consumível e ferramenta nunca estão à venda; mudar a unidade base limpa as equivalências (deixam de fazer sentido).
     const camposDe = (coluna, valor) => coluna === 'tipo'
-      ? { tipo: valor, ...(valor === 'consumivel' ? { a_venda: false } : {}), ...(valor !== 'assembly' && a.personalizada ? { personalizada: false } : {}) }
+      ? { tipo: valor, ...(soEntradas(valor) ? { a_venda: false } : {}), ...(valor !== 'assembly' && a.personalizada ? { personalizada: false } : {}) }
       : { unidade: valor, equiv_un: null, equiv_kg: null, equiv_m: null };
     const mudarSel = (sel, coluna) => sel.addEventListener('change', () => {
       const anterior = a[coluna], valor = sel.value;
@@ -2792,7 +2799,7 @@ const Artigos = (() => {
 
     // Linha 2: caixas de seleção (sem moldura), cada uma com a largura de uma coluna.
     const linha2 = [];
-    if (a.tipo !== 'consumivel') {
+    if (!soEntradas(a.tipo)) {
       const venda = el('input', { type: 'checkbox', id: 'fVenda', checked: a.a_venda });
       venda.addEventListener('change', () => {
         const valor = venda.checked;
@@ -2825,7 +2832,7 @@ const Artigos = (() => {
       aproxEl.textContent = a.preco_sugerido === null ? '' : UNIDADES.filter(u => u !== a.unidade && a['equiv_' + u] > 0)
         .map(u => `≈ ${virgula((a.preco_sugerido / a['equiv_' + u]).toFixed(2))} €/${u}`).join('   ');
     };
-    if (a.tipo !== 'consumivel' && a.a_venda) {
+    if (!soEntradas(a.tipo) && a.a_venda) {
       const p = el('input', { id: 'fPreco', inputMode: 'decimal', autocomplete: 'off' }), pe = el('div', { class: 'erro' });
       ligar(p, pe, a.preco_sugerido, { chave: 'preco:' + a.id, mostrar: v => v === null ? '' : virgula(v.toFixed(2)),
         validar: t => validarValor(t, 2), gravar: async v => { Object.assign(a, await DB.atualizarArtigo(a.id, { preco_sugerido: v })); aprox(); } });
@@ -2897,7 +2904,7 @@ const Artigos = (() => {
   // (As quantidades usam a mesma fila «bom:» — ver quantidadeEUnidade.)
   // Artigos que podem entrar numa BOM: componentes e assemblies; descontinuados no fim, marcados.
   function candidatos(excluir) {
-    const ok = artigos.filter(a => a.tipo !== 'consumivel' && !excluir.has(a.id));
+    const ok = artigos.filter(a => !soEntradas(a.tipo) && !excluir.has(a.id));
     return [...ok.filter(a => a.ativo), ...ok.filter(a => !a.ativo)]
       .sort((x, y) => (!x.ativo - !y.ativo) || x.nome.localeCompare(y.nome, 'pt'));
   }
@@ -3071,7 +3078,7 @@ window.Entradas = (() => {
   }
   const numOuNulo = t => { const r = lerNum(t); return r.erro ? null : r.n; };
 
-  // Componentes e consumíveis; ativos por nome, descontinuados no fim.
+  // Componentes, consumíveis e ferramentas; ativos por nome, descontinuados no fim.
   function artigosEscolha(todos) {
     const l = todos.filter(a => a.tipo !== 'assembly'), por = (x, y) => x.nome.localeCompare(y.nome, 'pt');
     return [...l.filter(a => a.ativo).sort(por), ...l.filter(a => !a.ativo).sort(por)];
@@ -3851,7 +3858,7 @@ window.Vendas = (() => {
 
   // Artigos à venda (componentes e assemblies): ativos por nome, descontinuados no fim.
   function artigosVenda() {
-    const l = artigos.filter(a => a.a_venda && a.tipo !== 'consumivel'), por = (x, y) => x.nome.localeCompare(y.nome, 'pt');
+    const l = artigos.filter(a => a.a_venda && !soEntradas(a.tipo)), por = (x, y) => x.nome.localeCompare(y.nome, 'pt');
     return [...l.filter(a => a.ativo).sort(por), ...l.filter(a => !a.ativo).sort(por)];
   }
 
@@ -4374,7 +4381,7 @@ window.Vendas = (() => {
           el('div', { class: 'desconto' }, inDesc, selDesc), avDesc),
         el('div', { class: 'campo' }, el('label', { class: 'label', for: 'vData' }, 'Data'), inData),
         inVend ? el('div', { class: 'campo' }, el('div', { class: 'label-linha' }, el('label', { class: 'label', for: 'vVend' }, 'Vendedor'), info('Quem tem a sessão, por defeito. Pode escrever-se outro código.')), inVend) : el('div', { class: 'campo' })),
-      el('div', { class: 'totais' }, el('span', {}, 'Total ', tot), gestor() && el('span', {}, 'Margem produtiva ', luc, lucInfo), el('span', { class: 'esp' }), btn),
+      el('div', { class: 'totais' }, el('span', {}, 'Total ', tot), gestor() && el('span', {}, 'Margem Bruta do Produto ', luc, lucInfo), el('span', { class: 'esp' }), btn),
       semCusto, erro, falha, ok);
     atualizar();
     return sec;
@@ -4395,8 +4402,8 @@ window.Vendas = (() => {
     if (!ultimas.length) return el('div', { class: 'vazio' }, 'Ainda não há vendas.');
     const g = gestor();
     const cols = ['92px', '110px', null, '92px', g ? '168px' : null, '80px', '270px', '76px'].filter((c, i) => c !== null || i === 2);
-    const cab = ['Data', 'Cliente', 'Artigos', 'Total', ...(g ? ['Margem produtiva'] : []), 'Vendedor', 'Estado', ''];
-    const nums = new Set(['Total', 'Margem produtiva']);
+    const cab = ['Data', 'Cliente', 'Artigos', 'Total', ...(g ? ['Margem Bruta do Produto'] : []), 'Vendedor', 'Estado', ''];
+    const nums = new Set(['Total', 'Margem Bruta do Produto']);
     return el('div', { class: 'tabela livre' }, el('table', { class: 'ajusta', id: 'tUltimas' }, colgroup(cols),
       el('thead', {}, el('tr', {}, cab.map(c => el('th', { class: nums.has(c) ? 'n' : '' }, c)))),
       el('tbody', {}, ultimas.map(v => {
@@ -4459,7 +4466,7 @@ window.Vendas = (() => {
     const desc = v.desconto_valor ? (v.desconto_tipo === '%' ? `${fmt(v.desconto_valor, 0, 2)} % (${fe(bruto - k.total)})` : fe(v.desconto_valor)) : '—';
     const cabItem = (t, x) => el('div', { title: x }, el('span', {}, t), x);
     const cols = [null, '96px', '96px', '104px', '96px', g ? '88px' : null, g ? '168px' : null].filter((c, i) => c !== null || i === 0);
-    const cab = ['Artigo', 'Qtd', 'Preço', 'Preço líquido', 'Total', ...(g ? ['Custo', 'Margem produtiva'] : [])];
+    const cab = ['Artigo', 'Qtd', 'Preço', 'Preço líquido', 'Total', ...(g ? ['Custo', 'Margem Bruta do Produto'] : [])];
     const linhas = ls.flatMap(l => {
       const lu = !!l.lote_usado_id;      // parte de um lote de usados: sem custo nem margem na linha (contam no saldo do lote)
       const a = porId(l.artigo_id), nome = lu ? nomeLote(l.lote_usado_id) + (l.fecha_lote ? ' (último do lote)' : '') : a?.nome || '(artigo desconhecido)', un = l.unidade_registo || a?.unidade || 'un', qr = l.quantidade_registo ?? l.quantidade;
@@ -4480,7 +4487,7 @@ window.Vendas = (() => {
     const mudar = anular => mudarEstado(v, anular);      // o pop-up só fecha depois de confirmar
     dlg.replaceChildren(...[
       el('h3', {}, `Venda de ${fdata(v.data)}`),
-      est ? el('p', { class: 'sub' }, est.charAt(0).toUpperCase() + est.slice(1) + (ok && !v.anulada ? '' : g ? ' — não conta no stock nem na margem produtiva.' : ' — não conta no stock.')) : null,
+      est ? el('p', { class: 'sub' }, est.charAt(0).toUpperCase() + est.slice(1) + (ok && !v.anulada ? '' : g ? ' — não conta no stock nem na margem bruta do produto.' : ' — não conta no stock.')) : null,
       v.desconto_acima ? el('p', { class: 'sub' }, el('span', { class: 'tag-desc' }, TAG_DESC), `Desconto acima do máximo definido no momento da gravação.`) : null,
       el('div', { class: 'cabdet' }, cabItem('Data', fdata(v.data)), cabItem('Vendedor', v.vendedor), cabItem('Desconto', desc),
         cabItem('Cliente', v.cliente_nome || '—'), cabItem('Contacto', v.cliente_telemovel || '—')),
@@ -4502,7 +4509,7 @@ window.Vendas = (() => {
     if (!anular) { const la = linhasDoLote(v, v.vs_venda_linhas || []).map(l => l.lote_usado_id && loteDe(l.lote_usado_id)).find(lt => lt?.anulada);
       if (la) { alert(`A venda inclui o lote ${la.codigo}, anulado. Desfazer primeiro a anulação do lote em Entradas › Lotes de usados.`); return; } }
     const d = descVenda(v);
-    if (!confirm(anular ? `Anular a ${d}? O stock volta atrás.` : `Desfazer a anulação da ${d}? A venda volta a contar para o stock e a margem produtiva.`)) return;
+    if (!confirm(anular ? `Anular a ${d}? O stock volta atrás.` : `Desfazer a anulação da ${d}? A venda volta a contar para o stock e a margem bruta do produto.`)) return;
     if (dlgs.det?.open) dlgs.det.close();
     let feito;
     try { feito = await (anular ? DB.anularVenda : DB.desanularVenda)(v.id, sessao.codigo); }
@@ -4532,8 +4539,8 @@ window.Vendas = (() => {
     const er = el('div', { class: 'erro', role: 'alert', id: 'erroHistVendas' });
     // colunas: data, cliente, contacto, artigos, total, [margem produtiva], vendedor, estado, ações
     const cols = ['100px', '90px', '80px', null, '80px', ...(g ? ['168px'] : []), '80px', '124px', g ? '136px' : '74px'];
-    const cab = ['Data', 'Cliente', 'Contacto', 'Artigos', 'Total', ...(g ? ['Margem produtiva'] : []), 'Vendedor', 'Estado', ''];
-    const nums = new Set(['Total', 'Margem produtiva']);
+    const cab = ['Data', 'Cliente', 'Contacto', 'Artigos', 'Total', ...(g ? ['Margem Bruta do Produto'] : []), 'Vendedor', 'Estado', ''];
+    const nums = new Set(['Total', 'Margem Bruta do Produto']);
     const quieto = fn => e => { e.stopPropagation(); fn(); };
     const tab = historico.length ? el('div', { class: 'tabela' }, el('table', { class: 'ajusta', id: 'tHist' }, colgroup(cols),
       el('thead', {}, el('tr', {}, cab.map(c => el('th', { class: nums.has(c) ? 'n' : '' }, c)))),
@@ -4775,8 +4782,8 @@ const Painel = (() => {
       plugins: [rotFat, eixosHtml],
       data: { labels: bs.map(b => b.rotulo), datasets: [
         { type: 'bar', label: 'Custo Produtivo', data: bs.map(b => b.custo), backgroundColor: C['grafico-custo'], stack: 'f', order: 2, yAxisID: 'y', barThickness: BARRA, datalabels: { display: false } },
-        { type: 'bar', label: 'Margem Produtiva', data: bs.map(b => b.margem), backgroundColor: verde, stack: 'f', order: 2, yAxisID: 'y', barThickness: BARRA, datalabels: { display: false } },
-        { type: 'line', label: 'Margem Produtiva (%)', data: bs.map(b => b.pct == null ? null : Math.max(b.pct * 100, pMin)), borderColor: C['grafico-linha'], backgroundColor: C['grafico-linha'], borderWidth: 2, pointRadius: 3,
+        { type: 'bar', label: 'Margem Bruta do Produto', data: bs.map(b => b.margem), backgroundColor: verde, stack: 'f', order: 2, yAxisID: 'y', barThickness: BARRA, datalabels: { display: false } },
+        { type: 'line', label: 'Margem Bruta do Produto (%)', data: bs.map(b => b.pct == null ? null : Math.max(b.pct * 100, pMin)), borderColor: C['grafico-linha'], backgroundColor: C['grafico-linha'], borderWidth: 2, pointRadius: 3,
           yAxisID: 'y1', order: 0, spanGaps: false, tension: 0,
           datalabels: { align: 'top', anchor: 'end', offset: 6, clamp: true, color: ctx => bs[ctx.dataIndex].pct < 0 ? C.negativo : C['grafico-linha'], backgroundColor: C['grafico-rotulo-fundo'], borderRadius: 0, padding: 2, font: { size: fs, weight: 700 },
             formatter: (v, ctx) => fpct(bs[ctx.dataIndex].margem, bs[ctx.dataIndex].fat) } },   // abaixo de −100 % o ponto fica no fundo, mas a etiqueta mostra o valor real
@@ -4797,7 +4804,7 @@ const Painel = (() => {
             filter: it => it.datasetIndex === 0,
             callbacks: {
               title: it => { const b = bs[it[0].dataIndex]; return agrup === 'dia' ? fdata(b.de) : agrup === 'semana' ? b.rotulo[1] + ' · semana de ' + fdata(b.de) : b.rotulo; },
-              label: ctx => { const b = bs[ctx.dataIndex]; return ['faturação: ' + eur(b.fat), 'custo produtivo: ' + eur(b.custo), 'margem produtiva: ' + eur(b.margem), 'margem produtiva (%): ' + fpct(b.margem, b.fat)]; } } },
+              label: ctx => { const b = bs[ctx.dataIndex]; return ['faturação: ' + eur(b.fat), 'custo produtivo: ' + eur(b.custo), 'margem bruta do produto: ' + eur(b.margem), 'margem bruta do produto (%): ' + fpct(b.margem, b.fat)]; } } },
         },
       },
     });
@@ -4810,13 +4817,13 @@ const Painel = (() => {
     const lu = linhasPainelUsados(usados.lotes, usados.reps, usados.vendas);
     const todasL = [...dados.linhas.filter(l => !l.lote_usado_id), ...lu];
     const ls = daCategoria(noPeriodo(todasL, p), categoria, artigoDe), lsAnt = daCategoria(noPeriodo(todasL, periodoAnterior(p)), categoria, artigoDe);
-    const t = totaisPainel(ls), cons = comConsumiveis(categoria) ? consumiveisRateados(entradas, artigoDe, p) : null;
+    const t = totaisPainel(ls), cons = comConsumiveis(categoria) ? consumiveisRateados(entradas, artigoDe, p) : null, ferr = comConsumiveis(categoria) ? ferramentasDoPeriodo(entradas, artigoDe, p) : null;
     const stock = calcularStock(mov), minimos = calcularMinimos(artigos, bom, mov.consumos, hoje());
     // tabela «Lotes de Usados»: lotes não anulados com algum movimento no período; valores de toda a vida do lote
     const comMov = new Set(noPeriodo(lu, p).map(l => l.lote_usado_id));
     const lotesP = usados.lotes.filter(l => !l.anulada && comMov.has(l.id)).sort((x, y) => (!!x.fechado - !!y.fechado) || y.data.localeCompare(x.data))
       .map(l => ({ lote: l, ...saldoLote(l, usados.reps, usados.vendas) }));
-    calc = { p, ls, t, cons, stock, lucro: r2(t.margem - (cons ? cons.valor : 0)), abaixo: abaixoDoMinimo(artigos, stock, minimos),
+    calc = { p, ls, t, cons, ferr, stock, lucro: r2(t.margem - (cons ? cons.valor : 0) - (ferr || 0)), abaixo: abaixoDoMinimo(artigos, stock, minimos),
       vendidos: produtosVendidos(ls, artigoDe, { porLote: categoria === 'usados', loteDe }), consumidos: maisConsumidos(dados.consumos, stock, p),
       compras: categoria === 'usados' ? [] : comprasASubir(entradas, artigoDe, p), margens: margemAEncolher(ls, lsAnt, artigoDe),
       fatUsados: r2(noPeriodo(lu, p).reduce((s, l) => s + fatDaLinhaP(l), 0)), lotesP };
@@ -4885,7 +4892,7 @@ const Painel = (() => {
     return el('section', { class: 'p-bloco' },
       el('h3', {}, 'Vendas por Artigo', infoP('Desconto sobre o preço sugerido = 1 − (faturação ÷ quantidade) ÷ preço sugerido atual. Negativo: vendido acima do sugerido.', 'esq')),
       tabela([{ t: 'Artigo', ord: 'nome' }, { t: 'Quantidade', ord: 'qtd', n: true, w: '112px' }, { t: 'Faturação', ord: 'fat', n: true, w: '128px' },
-        { t: 'Margem Produtiva', ord: 'margem', n: true, w: '160px' }, { t: 'Margem Produtiva (%)', ord: 'pct', n: true, w: '184px' },
+        { t: 'Margem Bruta do Produto', ord: 'margem', n: true, w: '160px' }, { t: 'Margem Bruta do Produto (%)', ord: 'pct', n: true, w: '184px' },
         { t: 'Desconto sobre o Sugerido', ord: 'abaixo', n: true, w: '216px' }],
         vend.map(r => el('tr', {}, el('td', { title: r.artigo.nome }, r.artigo.nome), el('td', { class: 'n' }, fq(r.qtd, r.artigo.unidade || '')),
           el('td', { class: 'n' }, eur(r.faturacao)), el('td', { class: 'n ' + cls(r.margem) }, eur(r.margem)),
@@ -4904,14 +4911,14 @@ const Painel = (() => {
     const dicaUsados = comUsados ? 'Nos lotes de usados, o preço pago conta na data de compra e cada reparação na sua data. Num período com uma compra e sem vendas, a margem desce.' : null;
     const topo = el('section', { class: 'p-topo' },
       el('div', { class: 'p-cartoes' }, cartao('Faturação', eur(t.faturacao), false, false, null, categoria === 'todas' && c.fatUsados ? `dos quais usados: ${eur(c.fatUsados)}` : null),
-        cartao('Margem Produtiva', eur(t.margem), t.margem < 0, false, dicaUsados),
-        cartao('Margem Produtiva (%)', fpct(t.margem, t.faturacao), t.faturacao && t.margem < 0, abaixoDoAlvo(t.margem, t.faturacao), dicaAlvo)),
+        cartao('Margem Bruta do Produto', eur(t.margem), t.margem < 0, false, dicaUsados),
+        cartao('Margem Bruta do Produto (%)', fpct(t.margem, t.faturacao), t.faturacao && t.margem < 0, abaixoDoAlvo(t.margem, t.faturacao), dicaAlvo)),
       el('div', { class: 'p-bloco p-grafico' },
-        el('div', { class: 'legenda' }, ...[['var(--grafico-custo)', 'Custo Produtivo', ''], ['var(--grafico-margem)', 'Margem Produtiva', ''], ['var(--grafico-linha)', 'Margem Produtiva (%)', 'linha']]
+        el('div', { class: 'legenda' }, ...[['var(--grafico-custo)', 'Custo Produtivo', ''], ['var(--grafico-margem)', 'Margem Bruta do Produto', ''], ['var(--grafico-linha)', 'Margem Bruta do Produto (%)', 'linha']]
           .map(([cor, nome, tipo]) => el('span', { class: 'leg' }, el('i', { class: 'amostra ' + tipo, style: `background:${cor}` }), nome))),
         el('div', { class: 'grafico-area' }, el('div', { class: 'eixo esq', id: 'eixoE', 'aria-hidden': 'true' }),
           el('div', { class: 'grafico-box' }, el('div', { class: 'grafico-in' },
-            el('canvas', { id: 'pGrafico', role: 'img', 'aria-label': 'Gráfico de faturação, custo produtivo, margem produtiva e margem percentual' }))),
+            el('canvas', { id: 'pGrafico', role: 'img', 'aria-label': 'Gráfico de faturação, custo produtivo, margem bruta do produto e margem percentual' }))),
           el('div', { class: 'eixo dir', id: 'eixoD', 'aria-hidden': 'true' })),
         el('div', { class: 'agrup' }, el('div', { class: 'seg', role: 'group', 'aria-label': 'Agrupar por' }, AGRUPS.map(([v, tx]) =>
           el('button', { type: 'button', 'data-agrup': v, 'aria-pressed': String(v === agrup), disabled: v === 'dia' && nDias > 366, title: v === 'dia' && nDias > 366 ? 'por dia só até 366 dias' : null,
@@ -4933,8 +4940,9 @@ const Painel = (() => {
     const l = (nome, v, extra, comPct) => el('div', { class: 'l' }, el('span', {}, nome, extra), valPct(v, comPct));
     const sinal = (nome, v, extra) => el('div', { class: 'l' }, el('span', {}, nome, extra), valPct(0, false, '− ' + eur(v)));
     const lucro = el('section', { class: 'p-bloco' }, el('h3', {}, 'Lucro do Período'), el('div', { class: 'p-linhas' },
-      l('faturação', t.faturacao), sinal('custo produtivo', t.custo), l('margem produtiva', t.margem, null, true),
+      l('faturação', t.faturacao), sinal('custo produtivo', t.custo), l('margem bruta do produto', t.margem, null, true),
       cr && sinal('consumíveis (rateados)', cr.valor, infoP(dicaCons, 'esq')),
+      c.ferr > 0 && sinal('ferramentas', c.ferr, infoP('Compras de ferramentas com data dentro do período, pelo valor total. As ferramentas contam todas nas assemblies.', 'esq')),
       el('div', { class: 'l tot' }, el('span', {}, 'lucro', infoP('Percentagens sobre a faturação do período.', 'esq')), valPct(c.lucro, true))));
 
     const ab = el('section', { class: 'p-bloco' }, el('h3', {}, `Componentes Abaixo do Stock Mínimo (${c.abaixo.length})`),
@@ -4961,7 +4969,7 @@ const Painel = (() => {
           tabela(colPre(['Custo Anterior', 'Custo Atual', 'Variação', 'Diferença', 'Unidade']),
             c.compras.map(x => el('tr', {}, el('td', { title: x.artigo.nome }, x.artigo.nome), el('td', { class: 'n' }, eur(x.antes)), el('td', { class: 'n' }, eur(x.agora)),
               el('td', { class: 'n' }, fvar(x.variacao)), el('td', { class: 'n' }, dif(x.agora - x.antes)), el('td', { class: 'n' }, x.artigo.unidade))), 'nenhuma')),
-        el('div', {}, el('h4', {}, 'Margem Produtiva em Descida'),
+        el('div', {}, el('h4', {}, 'Margem Bruta do Produto em Descida'),
           tabela(colPre(['Margem Anterior', 'Margem Atual', 'Variação', 'Dif. Custo Unitário', 'Dif. Preço Líquido']),
             c.margens.map(x => el('tr', {}, el('td', { title: x.artigo.nome }, x.artigo.nome), el('td', { class: 'n' }, fpct(x.pctAntes, 1)),
               el('td', { class: 'n ' + cls(x.pctAgora) }, fpct(x.pctAgora, 1)), el('td', { class: 'n neg' }, fvar(x.pctAgora / x.pctAntes - 1)),
@@ -5046,8 +5054,8 @@ const Definicoes = (() => {
   // [coluna, grupo, rótulo, unidade, ajuda, tipo, caixa «vazio», fórmula]
   const CAMPOS = [
     ['periodo_painel', 'Painel', 'Período por Defeito', '', 'Período aplicado na abertura do Painel. O seletor de período mantém todas as opções.', 'periodo'],
-    ['limite_precos', 'Painel', 'Variação de Preços a partir de', '%', 'Limiar de variação face ao período anterior. São listadas as subidas do custo de compra e as descidas da margem produtiva (%) iguais ou superiores a este valor.', 'num'],
-    ['margem_alvo', 'Painel', 'Margem-Alvo', '%', 'Margem produtiva (%) de referência. Valores inferiores são assinalados a amarelo na Nova venda, no detalhe da venda, no cartão Margem Produtiva (%) e em Vendas por Artigo.', 'num', 'Sem alerta'],
+    ['limite_precos', 'Painel', 'Variação de Preços a partir de', '%', 'Limiar de variação face ao período anterior. São listadas as subidas do custo de compra e as descidas da margem bruta do produto (%) iguais ou superiores a este valor.', 'num'],
+    ['margem_alvo', 'Painel', 'Margem-Alvo', '%', 'Margem Bruta do Produto (%) de referência. Valores inferiores são assinalados a amarelo na Nova venda, no detalhe da venda, no cartão Margem Bruta do Produto (%) e em Vendas por Artigo.', 'num', 'Sem alerta'],
     ['meses_consumiveis', 'Painel', 'Consumíveis Rateados em', 'meses', 'Janela de cálculo do rateio do gasto em consumíveis no Lucro do Período.', 'num'],
     ['meses_custo', 'Vendas', 'Custo = Média das Entradas dos Últimos', 'meses', 'Janela da média ponderada das entradas usada no custo de cada venda. Aplica-se às vendas gravadas após a alteração; o custo das vendas anteriores não é recalculado.', 'num'],
     ['desconto_max', 'Vendas', 'Desconto Máximo do Vendedor', '%', 'Desconto máximo, em % do valor bruto, para o perfil vendedor. Acima deste valor, a venda é gravada com aviso e assinalada ao gestor. Não se aplica ao perfil gestor.', 'num', 'Sem limite'],
