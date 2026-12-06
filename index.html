@@ -399,6 +399,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
 .painel .tabela th.ord button { width: 100%; height: 100%; padding: 8px; border: 0; background: transparent; color: var(--on-dark); font-weight: 700; font-size: 13px; text-align: left; cursor: pointer;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .painel .tabela th.ord.n button { text-align: right; }
+/* nomes das colunas do Painel: inteiros, em 2 linhas se não couberem (pedido do dono) */
+.painel .tabela thead th, .painel .tabela th.ord button { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; vertical-align: bottom; overflow-wrap: normal; }
+.painel .tabela th.ord button { display: block; min-height: 48px; display: flex; align-items: flex-end; }
+.painel .tabela th.ord.n button { justify-content: flex-end; }
 .painel .tabela th.ord button:hover { background: var(--surface-card); }
 .p-mais { display: flex; justify-content: flex-end; padding: 4px 8px 8px; }
 .p-mais .lnk { font-size: 13px; }
@@ -2615,6 +2619,8 @@ function linhasPainelUsados(lotes, reparacoes, linhasLote) {
   }
   return out;
 }
+/** Realce do balde escolhido no gráfico: as outras barras ficam esbatidas (cor #rrggbb + 30 % de opacidade). */
+const esbater = (cores, iSel) => (iSel == null || iSel < 0 ? cores : cores.map((c, i) => (i === iSel ? c : c + '4d')));
 /** Cor de cada barra da margem: vermelho quando negativa. */
 const coresMargem = (baldes, verde, vermelho) => baldes.map(b => (b.margem < 0 ? vermelho : verde));
 /** Saldo (dinheiro) do período: vendas de artigos + vendas de lotes − entradas − lotes comprados; lotes anulados não contam. */
@@ -4842,7 +4848,18 @@ const Painel = (() => {
         },
       },
     });
+    grafico.$base = { bs, custo: bs.map(() => C['grafico-custo']), margem: coresMargem(bs, verde, C.negativo) };
+    realcarGrafico();
     box.scrollLeft = box.scrollWidth;                                 // abre no mais recente; as mais antigas ficam à esquerda
+  }
+  // O balde do filtro do Detalhe fica realçado (as outras barras esbatidas); sem filtro, todas normais.
+  function realcarGrafico() {
+    const g = grafico, b = g?.$base;
+    if (!b) return;
+    const iSel = filtroDet ? b.bs.findIndex(x => x.de === filtroDet.de && x.ate === filtroDet.ate) : -1;
+    g.data.datasets[0].backgroundColor = esbater(b.custo, iSel);
+    g.data.datasets[1].backgroundColor = esbater(b.margem, iSel);
+    g.update('none');
   }
 
   function calcular() {
@@ -4916,7 +4933,9 @@ const Painel = (() => {
   const ordemAc = () => ordem;
   function tabela(colunas, linhas, vazio, aoOrdenar, ordem = ordemAc()) {
     if (!linhas.length) return el('div', { class: 'vazio' }, vazio);
-    return el('div', { class: 'tabela' }, el('table', { class: 'ajusta' },
+    // largura mínima: as colunas de largura fixa + 200 px para cada uma sem largura (ex.: Artigo); abaixo disso, scroll horizontal
+    const minimo = colunas.reduce((s, c) => s + (c.w ? parseInt(c.w, 10) : 200), 0);
+    return el('div', { class: 'tabela' }, el('table', { class: 'ajusta', style: `min-width:${minimo}px` },
       el('colgroup', {}, colunas.map(c => el('col', c.w ? { style: `width:${c.w}` } : {}))),
       el('thead', {}, el('tr', {}, colunas.map(c => c.ord
         ? el('th', { class: 'ord' + (c.n ? ' n' : ''), 'aria-sort': ordem.col === c.ord ? (ordem.dir > 0 ? 'ascending' : 'descending') : 'none' },
@@ -4934,7 +4953,7 @@ const Painel = (() => {
     filtroDet = !b || (filtroDet && filtroDet.de === b.de && filtroDet.ate === b.ate) ? null
       : { de: b.de, ate: b.ate, rotulo: agrup === 'dia' ? fdata(b.de) : agrup === 'semana' ? 'semana de ' + fdata(b.de) : b.rotulo };
     if (filtroDet) vistaV = 'det';
-    trocarVendas();
+    trocarVendas(); realcarGrafico();
   }
   function blocoVendas() {
     const c = calc;
@@ -4954,8 +4973,8 @@ const Painel = (() => {
     };
     return el('section', { class: 'p-bloco' }, cabeca,
       tabela([{ t: 'Artigo', ord: 'nome' }, { t: 'Quantidade', ord: 'qtd', n: true, w: '112px' }, { t: 'Faturação', ord: 'fat', n: true, w: '128px' },
-        { t: 'Margem Bruta do Produto', ord: 'margem', n: true, w: '160px' }, { t: 'Margem Bruta do Produto (%)', ord: 'pct', n: true, w: '184px' },
-        { t: 'Desconto sobre o Sugerido', ord: 'abaixo', n: true, w: '216px' }],
+        { t: 'Margem Bruta do Produto', ord: 'margem', n: true, w: '136px' }, { t: 'Margem Bruta do Produto (%)', ord: 'pct', n: true, w: '136px' },
+        { t: 'Desconto sobre o Sugerido', ord: 'abaixo', n: true, w: '136px' }],
         vend.map(r => el('tr', {}, el('td', { title: r.artigo.nome }, r.artigo.nome), el('td', { class: 'n' }, fq(r.qtd, r.artigo.unidade || '')),
           el('td', { class: 'n' }, eur(r.faturacao)), el('td', { class: 'n ' + cls(r.margem) }, eur(r.margem)),
           el('td', { class: 'n ' + (r.faturacao ? cls(r.margem) : '') + (abaixoDoAlvo(r.margem, r.faturacao) ? ' alvo' : '') }, fpct(r.margem, r.faturacao)),
@@ -4984,7 +5003,7 @@ const Painel = (() => {
       el('button', { class: 'lnk', type: 'button', onclick: () => filtrarDetalhe(null) }, 'mostrar tudo')) : null;
     return [filtro, tabela([{ t: 'Data', ord: 'data', w: '112px' }, { t: 'Cliente', ord: 'cliente', w: '160px' }, { t: 'Artigo', ord: 'nome' },
         { t: 'Quantidade', ord: 'qtd', n: true, w: '112px' }, { t: 'Faturação', ord: 'fat', n: true, w: '128px' },
-        { t: 'Margem Bruta do Produto', ord: 'margem', n: true, w: '160px' }, { t: 'Margem Bruta do Produto (%)', ord: 'pct', n: true, w: '184px' }],
+        { t: 'Margem Bruta do Produto', ord: 'margem', n: true, w: '136px' }, { t: 'Margem Bruta do Produto (%)', ord: 'pct', n: true, w: '136px' }],
       rs.map(r => el('tr', {}, el('td', {}, fdata(r.data)), el('td', { title: r.cliente }, r.cliente || '—'), el('td', { title: r.nome }, r.nome),
         el('td', { class: 'n' }, fq(r.qtd, r.un)), el('td', { class: 'n' }, eur(r.fat)), el('td', { class: 'n ' + cls(r.margem) }, eur(r.margem)),
         el('td', { class: 'n ' + (r.fat ? cls(r.margem) : '') + (abaixoDoAlvo(r.margem, r.fat) ? ' alvo' : '') }, fpct(r.margem, r.fat)))),
