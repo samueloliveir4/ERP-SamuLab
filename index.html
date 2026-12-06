@@ -378,6 +378,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
 .seg { display: flex; }
 .seg button { width: 96px; height: 40px; border: 1px solid var(--hairline); border-left-width: 0; background: transparent; color: var(--body); font-size: 14px; cursor: pointer; }
 .seg button:first-child { border-left-width: 1px; }
+.p-cab-vendas { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.p-cab-vendas .seg button { width: auto; padding: 0 16px; }
+.p-filtro { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); }
 .seg button:hover { color: var(--on-dark); }
 .seg button:disabled { color: var(--hairline); cursor: not-allowed; }
 .seg button[aria-pressed="true"] { background: var(--verde-escuro); border-color: var(--verde-escuro); color: var(--on-dark); font-weight: 700; }
@@ -1303,7 +1306,8 @@ window.criarDB = ({ nuvem, local, conta: contaNuvem, agora = () => new Date(), p
     for (const c of cs) custoDe.set(c.venda_linha_id, (custoDe.get(c.venda_linha_id) || 0) + c.quantidade * c.custo_unitario);
     return {
       linhas: linhas.filter(({ l, v }) => l.lote === v.lote_valido).map(({ l, v }) => ({ data: v.data, artigo_id: l.artigo_id ?? null, lote_usado_id: l.lote_usado_id ?? null, quantidade: Number(l.quantidade),
-        preco_liquido: Number(l.preco_liquido), custo_unitario: Number(l.custo_unitario), custo: custoDe.get(l.id) || 0 })),
+        preco_liquido: Number(l.preco_liquido), custo_unitario: Number(l.custo_unitario), custo: custoDe.get(l.id) || 0,
+        venda_id: v.id, cliente: v.cliente_nome || '', descricao: l.descricao || '' })),
       // consumos de vendas + reparações do período (Consumo de Componentes conta as duas)
       consumos: [...cs.map(({ venda_linha_id, ...c }) => c), ...reps.map(r => ({ data: r.data, material_id: r.material_id, quantidade: r.quantidade, custo_unitario: r.custo_unitario }))],
     };
@@ -2611,6 +2615,8 @@ function linhasPainelUsados(lotes, reparacoes, linhasLote) {
   }
   return out;
 }
+/** Cor de cada barra da margem: vermelho quando negativa. */
+const coresMargem = (baldes, verde, vermelho) => baldes.map(b => (b.margem < 0 ? vermelho : verde));
 /** Saldo (dinheiro) do período: vendas de artigos + vendas de lotes − entradas − lotes comprados; lotes anulados não contam. */
 function saldoDoPeriodo(linhasArtigos, linhasLote, entradas, lotes, p) {
   const ok = new Set(lotes.filter(l => !l.anulada).map(l => l.id)), soma = (xs, f) => noPeriodo(xs, p).reduce((s, x) => s + f(x), 0);
@@ -4742,6 +4748,8 @@ const Painel = (() => {
   // chavePeriodo começa vazia: ao abrir, vem da definição periodo_painel (e volta a vir dela quando as definições mudam).
   let periodo = null, chavePeriodo = null, chave = '12m', agrup = 'mes', ordem = { col: 'fat', dir: -1 }, datas = { de: '', ate: '' }, erroDatas = '';
   let calc = null, carga = 0, secVendas = null;
+  // Vendas por Artigo: vista «acum» (acumuladas por artigo) ou «det» (detalhe, linha a linha); filtroDet = balde do gráfico clicado
+  let vistaV = 'acum', filtroDet = null, ordemDet = { col: 'data', dir: -1 };
   const caixa = () => $('ecraPainel');
   const naoVisivel = () => sessao?.ecra !== 'Painel';
   const porId = id => artigos.find(a => a.id === id);
@@ -4806,7 +4814,7 @@ const Painel = (() => {
       plugins: [rotFat, eixosHtml],
       data: { labels: bs.map(b => b.rotulo), datasets: [
         { type: 'bar', label: 'Custo Produtivo', data: bs.map(b => b.custo), backgroundColor: C['grafico-custo'], stack: 'f', order: 2, yAxisID: 'y', barThickness: BARRA, datalabels: { display: false } },
-        { type: 'bar', label: 'Margem Bruta do Produto', data: bs.map(b => b.margem), backgroundColor: verde, stack: 'f', order: 2, yAxisID: 'y', barThickness: BARRA, datalabels: { display: false } },
+        { type: 'bar', label: 'Margem Bruta do Produto', data: bs.map(b => b.margem), backgroundColor: coresMargem(bs, verde, C.negativo), stack: 'f', order: 2, yAxisID: 'y', barThickness: BARRA, datalabels: { display: false } },
         { type: 'line', label: 'Margem Bruta do Produto (%)', data: bs.map(b => b.pct == null ? null : Math.max(b.pct * 100, pMin)), borderColor: C['grafico-linha'], backgroundColor: C['grafico-linha'], borderWidth: 2, pointRadius: 3,
           yAxisID: 'y1', order: 0, spanGaps: false, tension: 0,
           datalabels: { align: 'top', anchor: 'end', offset: 6, clamp: true, color: ctx => bs[ctx.dataIndex].pct < 0 ? C.negativo : C['grafico-linha'], backgroundColor: C['grafico-rotulo-fundo'], borderRadius: 0, padding: 2, font: { size: fs, weight: 700 },
@@ -4815,6 +4823,8 @@ const Painel = (() => {
       options: {
         responsive: true, maintainAspectRatio: false, animation: false, devicePixelRatio: dpr, layout: { padding: { top: 28, right: 4 } },
         interaction: { mode: 'index', intersect: false },
+        onClick: (ev, _els, ch) => { const pt = ch.getElementsAtEventForMode(ev, 'index', { intersect: false }, true)[0]; if (pt) filtrarDetalhe(bs[pt.index]); },
+        onHover: (ev, els) => { ev.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
         scales: {
           x: { stacked: true, grid: { display: false }, ticks: { color: C.muted, maxRotation: 0, autoSkip: false, font: { size: 11 } } },
           y: { stacked: true, position: 'left', min: yMin, max: posY, grid: { color: C['grafico-grelha'] }, border: { display: false },
@@ -4836,6 +4846,7 @@ const Painel = (() => {
   }
 
   function calcular() {
+    filtroDet = null;      // outro período ou categoria: o filtro do gráfico deixa de valer
     const p = periodo, artigoDe = porId;
     // linhas de artigos (dadosPainel) + lotes de usados, cada valor na sua data (compra e reparações só custo; vendas só faturação)
     const lu = linhasPainelUsados(usados.lotes, usados.reps, usados.vendas);
@@ -4902,7 +4913,8 @@ const Painel = (() => {
   }
 
   /* ----- tabelas: até 15 linhas, cabeçalho fixo; colunas com ord = ordenáveis ----- */
-  function tabela(colunas, linhas, vazio, aoOrdenar) {
+  const ordemAc = () => ordem;
+  function tabela(colunas, linhas, vazio, aoOrdenar, ordem = ordemAc()) {
     if (!linhas.length) return el('div', { class: 'vazio' }, vazio);
     return el('div', { class: 'tabela' }, el('table', { class: 'ajusta' },
       el('colgroup', {}, colunas.map(c => el('col', c.w ? { style: `width:${c.w}` } : {}))),
@@ -4913,19 +4925,34 @@ const Painel = (() => {
       el('tbody', {}, linhas)));
   }
 
+  function trocarVendas(foco) {
+    const novo = blocoVendas(); secVendas.replaceWith(novo); secVendas = novo;      // sem reler nem redesenhar o resto
+    if (foco) novo.querySelector(foco)?.focus();
+  }
+  // Clique numa barra do gráfico: filtra o Detalhe a esse dia/semana/mês (o mesmo de novo limpa o filtro).
+  function filtrarDetalhe(b) {
+    filtroDet = !b || (filtroDet && filtroDet.de === b.de && filtroDet.ate === b.ate) ? null
+      : { de: b.de, ate: b.ate, rotulo: agrup === 'dia' ? fdata(b.de) : agrup === 'semana' ? 'semana de ' + fdata(b.de) : b.rotulo };
+    if (filtroDet) vistaV = 'det';
+    trocarVendas();
+  }
   function blocoVendas() {
     const c = calc;
+    const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Vista' }, [['acum', 'Vendas Acumuladas'], ['det', 'Detalhe']].map(([v, tx]) =>
+      el('button', { type: 'button', 'data-vista': v, 'aria-pressed': String(v === vistaV), onclick: () => { vistaV = v; trocarVendas(`[data-vista="${v}"]`); } }, tx)));
+    const dicaAc = 'Desconto sobre o preço sugerido = 1 − (faturação ÷ quantidade) ÷ preço sugerido atual. Negativo: vendido acima do sugerido.';
+    const dicaDet = 'Uma linha por artigo vendido, venda a venda. Os lotes de usados aparecem numa linha quando são vendidos por completo. Clicar num mês (ou dia/semana) do gráfico mostra só esse período.';
+    const cabeca = el('div', { class: 'p-cab-vendas' }, el('h3', {}, 'Vendas por Artigo', infoP(vistaV === 'det' ? dicaDet : dicaAc, 'esq')), seg);
+    if (vistaV === 'det') return el('section', { class: 'p-bloco' }, cabeca, detalheVendas(c));
     const chaveOrd = { nome: r => r.artigo.nome, qtd: r => r.qtd, fat: r => r.faturacao, margem: r => r.margem,
       pct: r => r.faturacao ? r.margem / r.faturacao : -Infinity, abaixo: r => r.abaixoSugerido ?? -Infinity };
     const k = chaveOrd[ordem.col];
     const vend = [...c.vendidos].sort((x, y) => { const a = k(x), b = k(y); return (typeof a === 'string' ? a.localeCompare(b, 'pt') : a - b) * ordem.dir; });
     const ordenar = col => {
       if (ordem.col === col) ordem.dir = -ordem.dir; else ordem = { col, dir: col === 'nome' ? 1 : -1 };
-      const novo = blocoVendas(); secVendas.replaceWith(novo); secVendas = novo;      // sem reler nem redesenhar o resto
-      novo.querySelector(`[data-ord="${col}"]`)?.focus();
+      trocarVendas(`[data-ord="${col}"]`);
     };
-    return el('section', { class: 'p-bloco' },
-      el('h3', {}, 'Vendas por Artigo', infoP('Desconto sobre o preço sugerido = 1 − (faturação ÷ quantidade) ÷ preço sugerido atual. Negativo: vendido acima do sugerido.', 'esq')),
+    return el('section', { class: 'p-bloco' }, cabeca,
       tabela([{ t: 'Artigo', ord: 'nome' }, { t: 'Quantidade', ord: 'qtd', n: true, w: '112px' }, { t: 'Faturação', ord: 'fat', n: true, w: '128px' },
         { t: 'Margem Bruta do Produto', ord: 'margem', n: true, w: '160px' }, { t: 'Margem Bruta do Produto (%)', ord: 'pct', n: true, w: '184px' },
         { t: 'Desconto sobre o Sugerido', ord: 'abaixo', n: true, w: '216px' }],
@@ -4934,6 +4961,34 @@ const Painel = (() => {
           el('td', { class: 'n ' + (r.faturacao ? cls(r.margem) : '') + (abaixoDoAlvo(r.margem, r.faturacao) ? ' alvo' : '') }, fpct(r.margem, r.faturacao)),
           el('td', { class: 'n' }, r.abaixoSugerido == null ? '—' : fpct0(r.abaixoSugerido)))),
         'sem vendas no período', ordenar));
+  }
+  // Detalhe: as linhas do período (já filtradas pela categoria), uma a uma; com filtroDet, só as desse balde do gráfico.
+  function detalheVendas(c) {
+    const nomeDe = l => {
+      if (l.lote_usado_id) { const lt = loteDe(l.lote_usado_id); return `${lt?.codigo || '(lote desconhecido)'} ${lt?.descricao || ''}`.trim() + ' (lote vendido por completo)'; }
+      const n = porId(l.artigo_id)?.nome || '(artigo desconhecido)';
+      return l.descricao ? `${n} — ${l.descricao}` : n;
+    };
+    const rs = (filtroDet ? c.ls.filter(l => l.data >= filtroDet.de && l.data <= filtroDet.ate) : c.ls).map(l => {
+      const fat = fatDaLinhaP(l), custo = r2(custoDaLinhaP(l));
+      return { data: l.data, cliente: l.cliente || '', nome: nomeDe(l), qtd: l.quantidade, un: l.lote_usado_id ? '' : porId(l.artigo_id)?.unidade || '', fat, margem: r2(fat - custo) };
+    });
+    const chaveOrd = { data: r => r.data, cliente: r => r.cliente, nome: r => r.nome, qtd: r => r.qtd, fat: r => r.fat, margem: r => r.margem, pct: r => r.fat ? r.margem / r.fat : -Infinity };
+    const k = chaveOrd[ordemDet.col];
+    rs.sort((x, y) => { const a = k(x), b = k(y); return ((typeof a === 'string' ? a.localeCompare(b, 'pt') : a - b) * ordemDet.dir) || y.data.localeCompare(x.data); });
+    const ordenar = col => {
+      if (ordemDet.col === col) ordemDet.dir = -ordemDet.dir; else ordemDet = { col, dir: ['nome', 'cliente'].includes(col) ? 1 : -1 };
+      trocarVendas(`[data-ord="${col}"]`);
+    };
+    const filtro = filtroDet ? el('div', { class: 'p-filtro' }, el('span', {}, `Só ${filtroDet.rotulo} (escolhido no gráfico)`),
+      el('button', { class: 'lnk', type: 'button', onclick: () => filtrarDetalhe(null) }, 'mostrar tudo')) : null;
+    return [filtro, tabela([{ t: 'Data', ord: 'data', w: '112px' }, { t: 'Cliente', ord: 'cliente', w: '160px' }, { t: 'Artigo', ord: 'nome' },
+        { t: 'Quantidade', ord: 'qtd', n: true, w: '112px' }, { t: 'Faturação', ord: 'fat', n: true, w: '128px' },
+        { t: 'Margem Bruta do Produto', ord: 'margem', n: true, w: '160px' }, { t: 'Margem Bruta do Produto (%)', ord: 'pct', n: true, w: '184px' }],
+      rs.map(r => el('tr', {}, el('td', {}, fdata(r.data)), el('td', { title: r.cliente }, r.cliente || '—'), el('td', { title: r.nome }, r.nome),
+        el('td', { class: 'n' }, fq(r.qtd, r.un)), el('td', { class: 'n' }, eur(r.fat)), el('td', { class: 'n ' + cls(r.margem) }, eur(r.margem)),
+        el('td', { class: 'n ' + (r.fat ? cls(r.margem) : '') + (abaixoDoAlvo(r.margem, r.fat) ? ' alvo' : '') }, fpct(r.margem, r.fat)))),
+      filtroDet ? `sem vendas em ${filtroDet.rotulo}` : 'sem vendas no período', ordenar, ordemDet)];
   }
 
   function desenharPainel() {
@@ -4963,6 +5018,7 @@ const Painel = (() => {
               agrup = v;
               for (const b of e.currentTarget.parentElement.children) b.setAttribute('aria-pressed', String(b.dataset.agrup === v));
               desenharGrafico(baldesPainel(calc.ls, calc.p, agrup), agrup);      // só o gráfico: sem reler
+              if (filtroDet) filtrarDetalhe(null);      // o filtro era de outro agrupamento
             } }, tx))))));
 
     const cr = c.cons;      // null em «Componentes» e «Usados»: os consumíveis contam todos nas assemblies
