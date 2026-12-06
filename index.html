@@ -2595,14 +2595,27 @@ function produtosVendidos(linhas, artigoDe, { porLote = false, loteDe = () => nu
   return out.sort((x, y) => y.faturacao - x.faturacao);
 }
 /* ----- lotes de usados e categorias no Painel (spec Lotes de usados) ----- */
-// Cada valor na sua data: compra (só custo = preço pago), reparação (só custo), venda (só faturação). Lotes anulados não contam.
-/** @returns {LinhaP[]} com lote_usado_id; compra e reparações com quantidade 0 (faturação 0) e custo. */
+// Um lote só conta quando está fechado (vendido por completo): recebido e custo (preço pago + reparações) entram todos
+// juntos numa linha, na data da última venda (sem vendas: na data do fecho). Lotes abertos e anulados não contam;
+// o dinheiro dos abertos (compras e vendas parciais) aparece no Saldo.
+/** @returns {LinhaP[]} uma por lote fechado, com lote_usado_id; quantidade 1 e preco_liquido = recebido. */
 function linhasPainelUsados(lotes, reparacoes, linhasLote) {
-  const ok = new Set(lotes.filter(l => !l.anulada).map(l => l.id)), out = [];
-  for (const l of lotes) if (ok.has(l.id)) out.push({ data: l.data, artigo_id: null, lote_usado_id: l.id, quantidade: 0, preco_liquido: 0, custo_unitario: 0, custo: l.preco_pago });
-  for (const r of reparacoes) if (!r.anulada && ok.has(r.lote_usado_id)) out.push({ data: r.data, artigo_id: null, lote_usado_id: r.lote_usado_id, quantidade: 0, preco_liquido: 0, custo_unitario: 0, custo: r.quantidade * r.custo_unitario });
-  for (const v of linhasLote) if (ok.has(v.lote_usado_id)) out.push({ data: v.data, artigo_id: null, lote_usado_id: v.lote_usado_id, quantidade: v.quantidade, preco_liquido: v.preco_liquido, custo_unitario: 0, custo: 0 });
+  const out = [];
+  for (const l of lotes) {
+    if (l.anulada || !l.fechado) continue;
+    const vs = linhasLote.filter(v => v.lote_usado_id === l.id);
+    const custo = l.preco_pago + reparacoes.filter(r => !r.anulada && r.lote_usado_id === l.id).reduce((s, r) => s + r.quantidade * r.custo_unitario, 0);
+    const data = vs.length ? vs.reduce((m, v) => (v.data > m ? v.data : m), vs[0].data) : l.fechado_em ? dataISO(new Date(l.fechado_em)) : null;
+    if (!data) continue;
+    out.push({ data, artigo_id: null, lote_usado_id: l.id, quantidade: 1, preco_liquido: r2(vs.reduce((s, v) => s + fatDaLinhaP(v), 0)), custo_unitario: 0, custo });
+  }
   return out;
+}
+/** Saldo (dinheiro) do período: vendas de artigos + vendas de lotes − entradas − lotes comprados; lotes anulados não contam. */
+function saldoDoPeriodo(linhasArtigos, linhasLote, entradas, lotes, p) {
+  const ok = new Set(lotes.filter(l => !l.anulada).map(l => l.id)), soma = (xs, f) => noPeriodo(xs, p).reduce((s, x) => s + f(x), 0);
+  return r2(soma(linhasArtigos, fatDaLinhaP) + soma(linhasLote.filter(v => ok.has(v.lote_usado_id)), fatDaLinhaP)
+    - soma(entradas, e => e.quantidade * e.preco_unitario) - soma(lotes.filter(l => ok.has(l.id)), l => l.preco_pago));
 }
 const CATEGORIAS = [['todas', 'Todas'], ['assemblies', 'Assemblies'], ['componentes', 'Componentes'], ['usados', 'Usados']];
 /** @returns {'assemblies'|'componentes'|'usados'} */
@@ -4831,12 +4844,13 @@ const Painel = (() => {
     const t = totaisPainel(ls), cons = comConsumiveis(categoria) ? consumiveisRateados(entradas, artigoDe, p) : null, ferr = comConsumiveis(categoria) ? ferramentasDoPeriodo(entradas, artigoDe, p) : null;
     const stock = calcularStock(mov), minimos = calcularMinimos(artigos, bom, mov.consumos, hoje());
     // tabela «Lotes de Usados»: lotes não anulados com algum movimento no período; valores de toda a vida do lote
-    const comMov = new Set(noPeriodo(lu, p).map(l => l.lote_usado_id));
+    const dentro = x => x.data >= p.de && x.data <= p.ate;      // compra, reparação ou venda no período
+    const comMov = new Set([...noPeriodo(lu, p).map(l => l.lote_usado_id), ...usados.lotes.filter(dentro).map(l => l.id),
+      ...usados.reps.filter(r => !r.anulada && dentro(r)).map(r => r.lote_usado_id), ...usados.vendas.filter(dentro).map(v => v.lote_usado_id)]);
     const lotesP = usados.lotes.filter(l => !l.anulada && comMov.has(l.id)).sort((x, y) => (!!x.fechado - !!y.fechado) || y.data.localeCompare(x.data))
       .map(l => ({ lote: l, ...saldoLote(l, usados.reps, usados.vendas) }));
     // saldo: vendas − entradas − lotes de usados comprados, com data no período (dinheiro; não depende da categoria)
-    const saldo = r2(noPeriodo(todasL, p).reduce((s, l) => s + fatDaLinhaP(l), 0) - noPeriodo(entradas, p).reduce((s, e) => s + e.quantidade * e.preco_unitario, 0)
-      - noPeriodo(usados.lotes.filter(l => !l.anulada), p).reduce((s, l) => s + l.preco_pago, 0));
+    const saldo = saldoDoPeriodo(dados.linhas.filter(l => !l.lote_usado_id), usados.vendas, entradas, usados.lotes, p);
     calc = { p, ls, t, cons, ferr, stock, saldo, lucro: r2(t.margem - (cons ? cons.valor : 0) - (ferr || 0)), abaixo: abaixoDoMinimo(artigos, stock, minimos),
       vendidos: produtosVendidos(ls, artigoDe, { porLote: categoria === 'usados', loteDe }), consumidos: maisConsumidos(dados.consumos, stock, p),
       compras: categoria === 'usados' ? [] : comprasASubir(entradas, artigoDe, p), margens: margemAEncolher(ls, lsAnt, artigoDe),
@@ -4856,7 +4870,7 @@ const Painel = (() => {
     const sc = el('select', { id: 'pCategoria', 'aria-label': 'Categoria', onchange: e => { categoria = e.target.value; if (calc) { calcular(); desenharPainel(); } } },
       CATEGORIAS.map(([v, t]) => el('option', { value: v, selected: v === categoria }, t)));
     const partes = [el('div', { class: 'linha-sel' }, el('div', { class: 'periodo' }, el('span', { class: 'datas' }, `${fdata(p.de)} – ${fdata(p.ate)} · ${fdias(n)}`), s),
-      el('div', { class: 'periodo' }, el('span', { class: 'datas' }, 'Categoria', info('Todas: tudo junto. Assemblies e Componentes: as linhas de venda desse tipo de artigo. Usados: lotes de usados (recebido na data da venda; preço pago na data de compra; reparações na sua data).')), sc))];
+      el('div', { class: 'periodo' }, el('span', { class: 'datas' }, 'Categoria', info('Todas: tudo junto. Assemblies e Componentes: as linhas de venda desse tipo de artigo. Usados: só os lotes vendidos por completo (fechados), na data da última venda.')), sc))];
     if (chave === 'custom') {
       const max = hoje();
       const min = '2000-01-01';
@@ -4929,7 +4943,7 @@ const Painel = (() => {
       el('span', { class: 'valor' + (neg ? ' neg' : '') }, valor, extra), sub ? el('span', { class: 'p-sub' }, sub) : null);
     const dicaAlvo = def.margem_alvo != null ? `Margem-alvo: ${fmt(def.margem_alvo, 0, 0)} %. Valores inferiores são assinalados a amarelo.` : null;
     const comUsados = categoria === 'todas' || categoria === 'usados';
-    const dicaUsados = comUsados ? 'Nos lotes de usados, o preço pago conta na data de compra e cada reparação na sua data. Num período com uma compra e sem vendas, a margem desce.' : null;
+    const dicaUsados = comUsados ? 'Nos lotes de usados só contam os lotes vendidos por completo (fechados): o recebido e o custo (preço pago + reparações) entram juntos na data da última venda. Lotes abertos não entram; o dinheiro deles está no Saldo.' : null;
     const topo = el('section', { class: 'p-topo' },
       el('div', { class: 'p-cartoes' }, cartao('Faturação', eur(t.faturacao), false, null, categoria === 'todas' && c.fatUsados ? `dos quais usados: ${eur(c.fatUsados)}` : null),
         cartao('Margem Bruta do Produto', eur(t.margem), t.margem < 0, [dicaUsados, dicaAlvo].filter(Boolean).join(' ') || null, null,
