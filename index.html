@@ -4753,7 +4753,7 @@ const Painel = (() => {
   // periodo = o aplicado ({ de, ate }); chavePeriodo = a opção que o deu; chave = a opção no seletor (pode ser «datas à escolha» ainda por aplicar).
   // chavePeriodo começa vazia: ao abrir, vem da definição periodo_painel (e volta a vir dela quando as definições mudam).
   let periodo = null, chavePeriodo = null, chave = '12m', agrup = 'mes', ordem = { col: 'fat', dir: -1 }, datas = { de: '', ate: '' }, erroDatas = '';
-  let calc = null, carga = 0, secVendas = null;
+  let calc = null, carga = 0, secVendas = null, secCartoes = null;
   // Vendas por Artigo: vista «acum» (acumuladas por artigo) ou «det» (detalhe, linha a linha); filtroDet = balde do gráfico clicado
   let vistaV = 'acum', filtroDet = null, ordemDet = { col: 'data', dir: -1 };
   const caixa = () => $('ecraPainel');
@@ -4954,6 +4954,7 @@ const Painel = (() => {
       : { de: b.de, ate: b.ate, rotulo: agrup === 'dia' ? fdata(b.de) : agrup === 'semana' ? 'semana de ' + fdata(b.de) : b.rotulo };
     if (filtroDet) vistaV = 'det';
     trocarVendas(); realcarGrafico();
+    const nc = blocoCartoes(); secCartoes.replaceWith(nc); secCartoes = nc;
   }
   function blocoVendas() {
     const c = calc;
@@ -5010,20 +5011,34 @@ const Painel = (() => {
       filtroDet ? `sem vendas em ${filtroDet.rotulo}` : 'sem vendas no período', ordenar, ordemDet)];
   }
 
-  function desenharPainel() {
-    if (naoVisivel()) return;
-    const c = calc, t = c.t, p = c.p, nDias = diasDoPeriodo(p);
+  // Cartões do topo. Com uma barra do gráfico escolhida, Faturação, Margem e Lucro passam a ser desse dia/semana/mês; o Saldo fica sempre o do período.
+  function blocoCartoes() {
+    const c = calc, f = filtroDet;
     const cartao = (nome, valor, neg, dica, sub, extra) => el('div', { class: 'p-cartao' }, el('span', { class: 'nome' }, nome, dica ? info(dica) : null),
       el('span', { class: 'valor' + (neg ? ' neg' : '') }, valor, extra), sub ? el('span', { class: 'p-sub' }, sub) : null);
     const dicaAlvo = def.margem_alvo != null ? `Margem-alvo: ${fmt(def.margem_alvo, 0, 0)} %. Valores inferiores são assinalados a amarelo.` : null;
     const comUsados = categoria === 'todas' || categoria === 'usados';
     const dicaUsados = comUsados ? 'Nos lotes de usados só contam os lotes vendidos por completo (fechados): o recebido e o custo (preço pago + reparações) entram juntos na data da última venda. Lotes abertos não entram; o dinheiro deles está no Saldo.' : null;
-    const topo = el('section', { class: 'p-topo' },
-      el('div', { class: 'p-cartoes' }, cartao('Faturação', eur(t.faturacao), false, null, categoria === 'todas' && c.fatUsados ? `dos quais usados: ${eur(c.fatUsados)}` : null),
-        cartao('Margem Bruta do Produto', eur(t.margem), t.margem < 0, [dicaUsados, dicaAlvo].filter(Boolean).join(' ') || null, null,
+    let t = c.t, lucro = c.lucro, fatUsados = c.fatUsados;
+    if (f) {
+      const pf = { de: f.de, ate: f.ate }, lsF = noPeriodo(c.ls, pf);
+      const cons = comConsumiveis(categoria) ? consumiveisRateados(entradas, porId, pf) : null, ferr = comConsumiveis(categoria) ? ferramentasDoPeriodo(entradas, porId, pf) : null;
+      t = totaisPainel(lsF); lucro = r2(t.margem - (cons ? cons.valor : 0) - (ferr || 0));
+      fatUsados = r2(lsF.filter(l => l.lote_usado_id).reduce((s, l) => s + fatDaLinhaP(l), 0));
+    }
+    const so = f ? `só ${f.rotulo}` : null, junta = (...xs) => xs.filter(Boolean).join(' · ') || null;
+    return el('div', { class: 'p-cartoes' }, cartao('Faturação', eur(t.faturacao), false, null, junta(so, categoria === 'todas' && fatUsados ? `dos quais usados: ${eur(fatUsados)}` : null)),
+        cartao('Margem Bruta do Produto', eur(t.margem), t.margem < 0, [dicaUsados, dicaAlvo].filter(Boolean).join(' ') || null, so,
           t.faturacao ? el('span', { class: 'p-pct' + (abaixoDoAlvo(t.margem, t.faturacao) && t.margem >= 0 ? ' alvo' : '') }, ` (${fpct(t.margem, t.faturacao)})`) : null),
-        cartao('Lucro', eur(c.lucro), c.lucro < 0, 'Margem bruta do produto menos consumíveis (rateados) e ferramentas. O detalhe está em «Lucro do Período».'),
-        cartao('Saldo', eur(c.saldo), c.saldo < 0, 'Vendas menos compras (entradas e lotes de usados) com data dentro do período. Não depende da categoria.')),
+        cartao('Lucro', eur(lucro), lucro < 0, 'Margem bruta do produto menos consumíveis (rateados) e ferramentas. O detalhe está em «Lucro do Período».', so),
+        cartao('Saldo', eur(c.saldo), c.saldo < 0, 'Vendas menos compras (entradas e lotes de usados) com data dentro do período. Não depende da categoria.'));
+  }
+  function desenharPainel() {
+    if (naoVisivel()) return;
+    const c = calc, t = c.t, p = c.p, nDias = diasDoPeriodo(p);
+    secCartoes = blocoCartoes();
+    const topo = el('section', { class: 'p-topo' },
+      secCartoes,
       el('div', { class: 'p-bloco p-grafico' },
         el('div', { class: 'legenda' }, ...[['var(--grafico-custo)', 'Custo Produtivo', ''], ['var(--grafico-margem)', 'Margem Bruta do Produto', ''], ['var(--grafico-linha)', 'Margem Bruta do Produto (%)', 'linha']]
           .map(([cor, nome, tipo]) => el('span', { class: 'leg' }, el('i', { class: 'amostra ' + tipo, style: `background:${cor}` }), nome))),

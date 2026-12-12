@@ -1,3 +1,4 @@
 # Sem regras por agora: só entram ficheiros servidos.
 # Registos de trabalho locais (nunca publicar).
 .superpowers/
+.claude/
