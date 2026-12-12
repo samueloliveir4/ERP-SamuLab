@@ -5036,6 +5036,7 @@ const Painel = (() => {
   function desenharPainel() {
     if (naoVisivel()) return;
     const c = calc, t = c.t, p = c.p, nDias = diasDoPeriodo(p);
+    const comUsados = categoria === 'todas' || categoria === 'usados';
     secCartoes = blocoCartoes();
     const topo = el('section', { class: 'p-topo' },
       secCartoes,
