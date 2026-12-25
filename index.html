@@ -440,7 +440,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
 .tabela tr.det td input, .tabela tr.det td select { height: 32px; padding: 0 8px; width: 100%; }
 .tabela tr.det td.n input { text-align: right; }
 .tabela tr.zero td.arv .nome { color: var(--muted); }
-.tabela tr.det td.est-neg { color: var(--negativo); font-weight: 700; }
+.tabela tr.det td.est-neg, .painel .tabela tr.det td.neg { color: var(--negativo); font-weight: 700; }
+.painel .tabela tr.det td.alvo { color: var(--aviso-texto); font-weight: 700; }
 .tabela td.arv .nome { color: inherit; }
 .troca { color: var(--muted); }
 .cel-q { display: flex; align-items: center; gap: 6px; }
@@ -465,6 +466,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
 @media (max-width: 1200px) {
   .conta { display: none; }
   .tabs button { flex-basis: 84px; font-size: 12px; }
+  /* tabelas que se ajustam: o artigo nunca encolhe até desaparecer; o que não couber desliza dentro da caixa */
+  .tabela table.ajusta { min-width: var(--min, 0); }
+  .tabela.livre { overflow-x: auto; }
+  .tabela.livre .info::after { display: none; }      /* a caixa com scroll cortava a dica: aparece no fundo do ecrã */
+  .tabela.livre .info:is(:hover, :focus, :focus-visible)::after { display: block; opacity: 1; position: fixed !important; inset: auto 16px 16px 16px !important;
+    transform: none !important; width: auto; max-width: none !important; }
 }
 @media (max-width: 860px) {
   .entrar { grid-template-columns: 1fr; gap: 40px; padding-block: 40px; }
@@ -497,7 +504,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
   .stock .filtros .campo { width: 100%; }
   .item { grid-template-columns: 18px minmax(0, 1fr) 64px 52px; grid-template-areas: "visto nome nome nome" ". acoes qtd un" ". extra extra extra"; }
   .item.alt, .itens > select { margin-left: 12px; }
-  .tabela.livre { overflow-x: auto; }
+  #tHist :is(col, th, td):nth-child(3) { display: none; }      /* contacto: está no detalhe da venda; assim o artigo vê-se logo */
   .campos.reparacao, .campos-linha, .campos.lote { grid-template-columns: minmax(0, 1fr); }
   .dlg { padding: 16px; }
   .dlg-def { padding: 0; }
@@ -2126,6 +2133,9 @@ function el(tag, props = {}, ...filhos) {
   for (const f of filhos.flat()) if (f !== null && f !== undefined && f !== false) e.append(f.nodeType ? f : document.createTextNode(String(f)));
   return e;
 }
+// Largura mínima de uma tabela «ajusta» em ecrãs estreitos (CSS, --min): as colunas fixas + 180 px para cada uma sem largura (o artigo),
+// que de outra forma ficava com 0 px no telemóvel.
+const minimoTabela = cols => `--min:${cols.reduce((s, c) => s + (c ? parseInt(c, 10) : 180), 0)}px`;
 // Ícone «i» com a explicação ao passar o rato (ou com o foco do teclado).
 function info(dica) { return el('i', { class: 'info', tabindex: '0', role: 'note', 'aria-label': dica, 'data-dica': dica }, 'i'); }
 // Aceita "0,02" ou "0.02" (um só separador decimal, vírgula ou ponto; sem separador de milhares,
@@ -3613,7 +3623,7 @@ window.Stock = (() => {
   const caixa = () => $('ecraStock');
   const naoVisivel = () => !(sessao?.ecra === 'Stock');
   const stockTexto = (a, q) => [fq(q, a.unidade), ...unidadesDe(a).slice(1).map(u => fq(deBase(q, u, a), u))].join(' · ');
-  const tabela = (cls, cols, cab, numericas, corpo) => el('div', { class: 'tabela' }, el('table', { class: 'ajusta ' + cls },
+  const tabela = (cls, cols, cab, numericas, corpo) => el('div', { class: 'tabela' }, el('table', { class: 'ajusta ' + cls, style: minimoTabela(cols) },
     el('colgroup', {}, cols.map(c => el('col', c ? { style: `width:${c}` } : {}))),
     el('thead', {}, el('tr', {}, cab.map((c, i) => el('th', { class: numericas.includes(i) ? 'n' : '' }, c)))),
     el('tbody', {}, corpo)));
@@ -4124,8 +4134,9 @@ window.Vendas = (() => {
   const brutoDoCarrinho = () => carrinho.reduce((s, l) => s + r2(l.quantidadeRegisto * l.precoRegisto), 0);
   function tabelaCarrinho() {
     if (!carrinho.length) return el('div', { class: 'vazio' }, 'O carrinho está vazio.');
-    return el('div', { class: 'tabela livre' }, el('table', { class: 'ajusta', id: 'tCarrinho' },
-      colgroup([null, '96px', '104px', '104px', '210px', '270px']),
+    const cols = [null, '96px', '104px', '104px', '210px', '270px'];
+    return el('div', { class: 'tabela livre' }, el('table', { class: 'ajusta', id: 'tCarrinho', style: minimoTabela(cols) },
+      colgroup(cols),
       el('thead', {}, el('tr', {}, ['Artigo', 'Qtd', 'Preço', 'Total', 'BOM', ''].map((c, i) => el('th', { class: i >= 1 && i <= 3 ? 'n' : '' }, c)))),
       el('tbody', {}, carrinho.map(l => {
         if (l.loteUsado) {      // parte de um lote de usados: a coluna da BOM leva a caixa «Último do lote» (muda-se aqui, também na correção)
@@ -4283,7 +4294,7 @@ window.Vendas = (() => {
       });
       const novo = el('button', { class: 'lnk add-extra', type: 'button', id: 'bomExtra', onclick: () => { ex.push({ chave: uuid(), material_id: null, unidade: null, qTexto: '1' }); erro.textContent = ''; desenhar(); } }, '+ acrescentar componente');
       corpo.replaceChildren(trab.length || ex.length
-        ? el('div', { class: 'tabela livre' }, el('table', { class: 'ajusta' }, colgroup([null, '220px', '130px', '200px']),
+        ? el('div', { class: 'tabela livre' }, el('table', { class: 'ajusta', style: minimoTabela([null, '220px', '130px', '200px']) }, colgroup([null, '220px', '130px', '200px']),
             el('thead', {}, el('tr', {}, ['Artigo', 'Trocar por', 'Quantidade', 'Stock'].map((c, i) => el('th', { class: i >= 2 ? 'n' : '' }, c)))),
             el('tbody', {}, linhas)))
         : el('p', { class: 'aviso' }, artigo.personalizada ? `Peça personalizada «${artigo.nome}»: sem BOM. Acrescentar abaixo os componentes usados.` : `A assembly «${artigo.nome}» não tem BOM.`),
@@ -4440,7 +4451,7 @@ window.Vendas = (() => {
     const cols = ['92px', '110px', null, '92px', g ? '168px' : null, '80px', '270px', '76px'].filter((c, i) => c !== null || i === 2);
     const cab = ['Data', 'Cliente', 'Artigos', 'Total', ...(g ? ['Margem Bruta do Produto'] : []), 'Vendedor', 'Estado', ''];
     const nums = new Set(['Total', 'Margem Bruta do Produto']);
-    return el('div', { class: 'tabela livre' }, el('table', { class: 'ajusta', id: 'tUltimas' }, colgroup(cols),
+    return el('div', { class: 'tabela livre' }, el('table', { class: 'ajusta', id: 'tUltimas', style: minimoTabela(cols) }, colgroup(cols),
       el('thead', {}, el('tr', {}, cab.map(c => el('th', { class: nums.has(c) ? 'n' : '' }, c)))),
       el('tbody', {}, ultimas.map(v => {
         const k = resumoVenda(v, porId, loteDe), est = estadoDaVenda(v);
@@ -4527,7 +4538,7 @@ window.Vendas = (() => {
       v.desconto_acima ? el('p', { class: 'sub' }, el('span', { class: 'tag-desc' }, TAG_DESC), `Desconto acima do máximo definido no momento da gravação.`) : null,
       el('div', { class: 'cabdet' }, cabItem('Data', fdata(v.data)), cabItem('Vendedor', v.vendedor), cabItem('Desconto', desc),
         cabItem('Cliente', v.cliente_nome || '—'), cabItem('Contacto', v.cliente_telemovel || '—')),
-      el('div', { class: 'tabela' }, el('table', { class: 'ajusta' }, colgroup(cols),
+      el('div', { class: 'tabela' }, el('table', { class: 'ajusta', style: minimoTabela(cols) }, colgroup(cols),
         el('thead', {}, el('tr', {}, cab.map((c, i) => el('th', { class: i ? 'n' : '' }, c)))),
         el('tbody', {}, linhas.length ? linhas : el('tr', {}, el('td', { colspan: cab.length, class: 'desc' }, 'Sem linhas gravadas.'))),
         el('tfoot', {}, el('tr', {}, el('td', { class: 'n', colspan: 4 }, 'Total da venda'), el('td', { class: 'n' }, fe(k.total)),
@@ -4578,7 +4589,7 @@ window.Vendas = (() => {
     const cab = ['Data', 'Cliente', 'Contacto', 'Artigos', 'Total', ...(g ? ['Margem Bruta do Produto'] : []), 'Vendedor', 'Estado', ''];
     const nums = new Set(['Total', 'Margem Bruta do Produto']);
     const quieto = fn => e => { e.stopPropagation(); fn(); };
-    const tab = historico.length ? el('div', { class: 'tabela' }, el('table', { class: 'ajusta', id: 'tHist' }, colgroup(cols),
+    const tab = historico.length ? el('div', { class: 'tabela' }, el('table', { class: 'ajusta', id: 'tHist', style: minimoTabela(cols) }, colgroup(cols),
       el('thead', {}, el('tr', {}, cab.map(c => el('th', { class: nums.has(c) ? 'n' : '' }, c)))),
       el('tbody', {}, historico.map(v => {
         const k = resumoVenda(v, porId, loteDe), est = estadoDaVenda(v);
@@ -4756,6 +4767,7 @@ const Painel = (() => {
   let calc = null, carga = 0, secVendas = null, secCartoes = null;
   // Vendas por Artigo: vista «acum» (acumuladas por artigo) ou «det» (detalhe, linha a linha); filtroDet = balde do gráfico clicado
   let vistaV = 'acum', filtroDet = null, ordemDet = { col: 'data', dir: -1 };
+  const abertosV = new Set();      // linhas abertas nas Vendas Acumuladas (id do artigo ou «U:<lote>»)
   const caixa = () => $('ecraPainel');
   const naoVisivel = () => sessao?.ecra !== 'Painel';
   const porId = id => artigos.find(a => a.id === id);
@@ -4960,7 +4972,7 @@ const Painel = (() => {
     const c = calc;
     const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Vista' }, [['acum', 'Vendas Acumuladas'], ['det', 'Detalhe']].map(([v, tx]) =>
       el('button', { type: 'button', 'data-vista': v, 'aria-pressed': String(v === vistaV), onclick: () => { vistaV = v; trocarVendas(`[data-vista="${v}"]`); } }, tx)));
-    const dicaAc = 'Desconto sobre o preço sugerido = 1 − (faturação ÷ quantidade) ÷ preço sugerido atual. Negativo: vendido acima do sugerido.';
+    const dicaAc = 'Clicar numa linha mostra as vendas (ou os lotes e as suas peças) que ela agrupa. Desconto sobre o preço sugerido = 1 − (faturação ÷ quantidade) ÷ preço sugerido atual. Negativo: vendido acima do sugerido.';
     const dicaDet = 'Uma linha por artigo vendido, venda a venda. Os lotes de usados aparecem numa linha quando são vendidos por completo. Clicar num mês (ou dia/semana) do gráfico mostra só esse período.';
     const cabeca = el('div', { class: 'p-cab-vendas' }, el('h3', {}, 'Vendas por Artigo', infoP(vistaV === 'det' ? dicaDet : dicaAc, 'esq')), seg);
     if (vistaV === 'det') return el('section', { class: 'p-bloco' }, cabeca, detalheVendas(c));
@@ -4976,11 +4988,44 @@ const Painel = (() => {
       tabela([{ t: 'Artigo', ord: 'nome' }, { t: 'Quantidade', ord: 'qtd', n: true, w: '112px' }, { t: 'Faturação', ord: 'fat', n: true, w: '128px' },
         { t: 'Margem Bruta do Produto', ord: 'margem', n: true, w: '136px' }, { t: 'Margem Bruta do Produto (%)', ord: 'pct', n: true, w: '136px' },
         { t: 'Desconto sobre o Sugerido', ord: 'abaixo', n: true, w: '136px' }],
-        vend.map(r => el('tr', {}, el('td', { title: r.artigo.nome }, r.artigo.nome), el('td', { class: 'n' }, fq(r.qtd, r.artigo.unidade || '')),
-          el('td', { class: 'n' }, eur(r.faturacao)), el('td', { class: 'n ' + cls(r.margem) }, eur(r.margem)),
-          el('td', { class: 'n ' + (r.faturacao ? cls(r.margem) : '') + (abaixoDoAlvo(r.margem, r.faturacao) ? ' alvo' : '') }, fpct(r.margem, r.faturacao)),
-          el('td', { class: 'n' }, r.abaixoSugerido == null ? '—' : fpct0(r.abaixoSugerido)))),
+        vend.flatMap(r => linhasAcumuladas(r, 0)),
         'sem vendas no período', ordenar));
+  }
+  // O que uma linha das Vendas Acumuladas agrupa: num artigo, cada venda; em «Lotes de usados», cada lote; num lote, as peças vendidas
+  // (só faturação: o custo é do lote inteiro). margem null = «—».
+  function agrupadosEm(r) {
+    const id = r.artigo.id, porData = (x, y) => y.data.localeCompare(x.data);
+    if (id === 'U:usados') return produtosVendidos(calc.ls.filter(l => l.lote_usado_id), porId, { porLote: true, loteDe });
+    if (typeof id === 'string' && id.startsWith('U:')) return usados.vendas.filter(v => 'U:' + v.lote_usado_id === id).sort(porData)
+      .map(v => ({ nome: `${fdata(v.data)} · ${v.descricao || '(sem descrição)'}`, qtd: v.quantidade, un: '', faturacao: fatDaLinhaP(v), margem: null, abaixoSugerido: null }));
+    const ps = r.artigo.preco_sugerido;
+    return calc.ls.filter(l => !l.lote_usado_id && l.artigo_id === id).sort(porData).map(l => {
+      const fat = fatDaLinhaP(l);
+      return { nome: [fdata(l.data), l.cliente || 'sem cliente', l.descricao].filter(Boolean).join(' · '), qtd: l.quantidade, un: r.artigo.unidade || '', faturacao: fat,
+        margem: r2(fat - custoDaLinhaP(l)), abaixoSugerido: ps > 0 && l.quantidade > 0 ? 1 - l.preco_liquido / ps : null };
+    });
+  }
+  function alternarAgrupados(id) {
+    if (!abertosV.delete(id)) abertosV.add(id);
+    const y = secVendas.querySelector('.tabela')?.scrollTop || 0, x = secVendas.querySelector('.tabela')?.scrollLeft || 0;
+    trocarVendas();
+    const t = secVendas.querySelector('.tabela'); t.scrollTop = y; t.scrollLeft = x;      // a tabela fica onde estava
+    [...t.querySelectorAll('[data-abrir]')].find(b => b.dataset.abrir === String(id))?.focus({ preventScroll: true });
+  }
+  // Uma linha e, se estiver aberta, as que ela agrupa por baixo (nivel = avanço à esquerda).
+  function linhasAcumuladas(r, nivel) {
+    const id = r.artigo?.id, abre = !!r.artigo, aberto = abre && abertosV.has(id), nome = abre ? r.artigo.nome : r.nome, semMargem = r.margem == null;
+    const tr = el('tr', { class: (abre ? 'clicavel' : '') + (nivel ? ' det' : ''), onclick: abre ? () => alternarAgrupados(id) : null },
+      el('td', { title: nome, style: `padding-left:${8 + nivel * 20 + (abre ? 0 : 18)}px` },
+        abre ? el('button', { class: 'seta', type: 'button', 'data-abrir': String(id), 'aria-expanded': String(aberto), 'aria-label': `${aberto ? 'Esconder' : 'Mostrar'} o que está agrupado em ${nome}` }, aberto ? '▾' : '▸') : null, nome),
+      el('td', { class: 'n' }, fq(r.qtd, abre ? r.artigo.unidade || '' : r.un)), el('td', { class: 'n' }, eur(r.faturacao)),
+      el('td', { class: 'n ' + (semMargem ? '' : cls(r.margem)) }, semMargem ? '—' : eur(r.margem)),
+      el('td', { class: 'n ' + (!semMargem && r.faturacao ? cls(r.margem) : '') + (!semMargem && abaixoDoAlvo(r.margem, r.faturacao) ? ' alvo' : '') }, semMargem ? '—' : fpct(r.margem, r.faturacao)),
+      el('td', { class: 'n' }, r.abaixoSugerido == null ? '—' : fpct0(r.abaixoSugerido)));
+    if (!aberto) return [tr];
+    const filhos = agrupadosEm(r);
+    return [tr, ...(filhos.length ? filhos.flatMap(x => linhasAcumuladas(x, nivel + 1))
+      : [el('tr', { class: 'det' }, el('td', { colspan: '6', style: `padding-left:${26 + (nivel + 1) * 20}px` }, 'sem peças vendidas'))])];
   }
   // Detalhe: as linhas do período (já filtradas pela categoria), uma a uma; com filtroDet, só as desse balde do gráfico.
   function detalheVendas(c) {
