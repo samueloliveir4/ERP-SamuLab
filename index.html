@@ -192,6 +192,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
 .artigos { display: grid; grid-template-columns: minmax(250px, 330px) 1fr; }
 .lista { border-right: 1px solid var(--hairline); padding: 20px 20px 20px 0; display: grid; align-content: start; gap: 12px; min-width: 0; }
 .filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 14px; }
+.multi { position: relative; }      /* menu com várias escolhas, com o aspeto de um select */
+.multi summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 130px; height: 40px; padding: 0 12px; border: 1px solid var(--hairline);
+  background: var(--surface-card); color: var(--on-dark); font-weight: 300; cursor: pointer; list-style: none; }
+.multi summary::-webkit-details-marker { display: none; }
+.multi summary::after { content: '▾'; font-size: 12px; }
+.multi summary:focus-visible, .multi[open] summary { border-color: var(--foco); outline: none; }
+.multi-op { position: absolute; z-index: 5; top: calc(100% + 2px); left: 0; min-width: 100%; border: 1px solid var(--hairline); background: var(--surface-card); }
+.multi-op label { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; color: var(--on-dark); white-space: nowrap; cursor: pointer; }
+.multi-op label:hover, .multi-op label:focus-within { background: var(--surface-soft); }
 .check { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
 .lista ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
 .lista li button { width: 100%; display: grid; grid-template-columns: 4.2em minmax(0, 1fr) auto; gap: 10px; align-items: baseline; text-align: left; padding: 10px 6px;
@@ -556,10 +565,16 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
     <aside class="lista">
       <div class="campo"><label for="aProcura" class="label">Procurar</label><input id="aProcura" placeholder="Nome ou código" autocomplete="off"></div>
       <div class="filtros">
-        <select id="aTipo" aria-label="Tipo">
-          <option value="">Todos</option><option value="componente">Componente</option>
-          <option value="assembly">Assembly</option><option value="consumivel">Consumível</option><option value="ferramenta">Ferramenta</option>
-        </select>
+        <details class="multi" id="aTipo">
+          <summary aria-label="Tipo: Todos"><span id="aTipoTxt">Todos</span></summary>
+          <div class="multi-op" role="group" aria-label="Tipo">
+            <label><input type="checkbox" value="" checked> Todos</label>
+            <label><input type="checkbox" id="aTipo_componente" value="componente"> Componente</label>
+            <label><input type="checkbox" id="aTipo_assembly" value="assembly"> Assembly</label>
+            <label><input type="checkbox" id="aTipo_consumivel" value="consumivel"> Consumível</label>
+            <label><input type="checkbox" id="aTipo_ferramenta" value="ferramenta"> Ferramenta</label>
+          </div>
+        </details>
         <label class="check"><input type="checkbox" id="aDesc"> mostrar descontinuados</label>
       </div>
       <ul id="aLista"></ul>
@@ -2074,7 +2089,7 @@ $('btnSair').onclick = async () => {
 function camposVisiveis() {
   const campos = {};
   for (const e of $('ecraApp').querySelectorAll('input[id], select[id], textarea[id]')) {
-    if (e.closest('dialog') || !e.getClientRects().length || e.type === 'file' || e.type === 'password') continue;
+    if (e.closest('dialog') || !(e.closest('.multi') || e).getClientRects().length || e.type === 'file' || e.type === 'password') continue;
     campos[e.id] = e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value;
   }
   return campos;
@@ -2747,9 +2762,22 @@ const Artigos = (() => {
     if (selId && porId(selId)) await abrir(selId); else { selId = null; desenharFicha(); }
   }
 
+  // Filtro de tipo: várias escolhas ao mesmo tempo; nenhuma (ou todas) = «Todos».
+  const caixasTipo = () => [...$('aTipo').querySelectorAll('input')];
+  const tiposEscolhidos = () => caixasTipo().filter(c => c.value && c.checked).map(c => c.value);
+  function mudarTipos(e) {
+    const [todos, ...cs] = caixasTipo();
+    if (e.target === todos || cs.every(c => c.checked)) cs.forEach(c => { c.checked = false; });
+    const nomes = tiposEscolhidos().map(t => NOME_TIPO[t]);
+    todos.checked = !nomes.length;
+    const txt = !nomes.length ? 'Todos' : nomes.length > 2 ? `${nomes.length} tipos` : nomes.join(', ');
+    $('aTipoTxt').textContent = txt; $('aTipo').querySelector('summary').setAttribute('aria-label', 'Tipo: ' + (nomes.join(', ') || 'Todos'));
+    desenharLista();
+  }
+
   function desenharLista() {
-    const procura = chaveNome($('aProcura').value), tipo = $('aTipo').value, verDesc = $('aDesc').checked;
-    const lista = artigos.filter(a => (verDesc || a.ativo) && (!tipo || a.tipo === tipo)
+    const procura = chaveNome($('aProcura').value), tipos = tiposEscolhidos(), verDesc = $('aDesc').checked;
+    const lista = artigos.filter(a => (verDesc || a.ativo) && (!tipos.length || tipos.includes(a.tipo))
         && (!procura || a.nome.toLowerCase().includes(procura) || a.codigo.toLowerCase().includes(procura)))
       .sort((x, y) => x.nome.localeCompare(y.nome, 'pt'));
     $('aLista').replaceChildren(...(lista.length ? lista.map(a => el('li', {},
@@ -3067,7 +3095,11 @@ const Artigos = (() => {
   }
 
   $('aProcura').addEventListener('input', desenharLista);
-  $('aTipo').addEventListener('change', desenharLista);
+  $('aTipo').addEventListener('change', mudarTipos);
+  // o menu fecha ao clicar fora, ao sair com o Tab ou com Esc
+  document.addEventListener('pointerdown', e => { if (!$('aTipo').contains(e.target)) $('aTipo').open = false; });
+  $('aTipo').addEventListener('focusout', e => { if (e.relatedTarget && !$('aTipo').contains(e.relatedTarget)) $('aTipo').open = false; });
+  $('aTipo').addEventListener('keydown', e => { if (e.key === 'Escape' && $('aTipo').open) { $('aTipo').open = false; $('aTipo').querySelector('summary').focus(); } });
   $('aDesc').addEventListener('change', desenharLista);
   $('btnNovo').addEventListener('click', () => { novo = true; desenharLista(); desenharFicha(); });
 
