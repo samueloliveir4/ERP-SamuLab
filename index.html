@@ -230,10 +230,22 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
 .grupo { font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 4px; }
 .itens { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
 .itens > * { min-width: 0; }
-.item.alt, .itens > select { margin-left: 24px; }
-.item.junto, .itens > select.sel-junto { margin-left: 48px; }
+.item.alt, .itens > .escolha { margin-left: 24px; }
+.item.junto, .itens > .escolha.sel-junto { margin-left: 48px; }
+.item.conjunto .nome { white-space: normal; overflow-wrap: anywhere; }      /* «X + Y»: vê-se inteiro */
 .item .mais { grid-area: visto; text-align: center; color: var(--muted); }
-.itens > select { height: 28px; font-size: 13px; padding: 0 8px; }
+/* Escolha de artigo com procura: escreve-se no campo e a lista por baixo vai filtrando. */
+.escolha { position: relative; min-width: 0; }
+.escolha input { width: 100%; }
+.itens > .escolha input { height: 28px; font-size: 13px; padding: 0 8px; }
+.filtros > .escolha { flex: 0 1 360px; }
+.escolha input::placeholder { color: var(--on-dark); opacity: 1; }
+.escolha input:focus::placeholder { color: var(--muted); }
+.escolha ul { position: absolute; z-index: 5; top: calc(100% + 2px); left: 0; right: 0; max-height: 264px; overflow-y: auto; margin: 0; padding: 0; list-style: none;
+  border: 1px solid var(--foco); background: var(--surface-card); font-size: 13px; }
+.escolha li { padding: 7px 8px; color: var(--on-dark); overflow-wrap: anywhere; cursor: pointer; }
+.escolha li[aria-selected="true"] { background: var(--verde-escuro); }
+.escolha li.vazio { color: var(--muted); cursor: default; }
 .item { display: grid; grid-template-columns: 18px minmax(0, 1fr) 170px 64px 52px; grid-template-areas: "visto nome acoes qtd un" ". extra extra extra extra";
   column-gap: 8px; row-gap: 2px; align-items: center; border: 1px solid var(--hairline); border-left-width: 3px; padding: 3px 6px; color: var(--body-strong); font-size: 14px; }
 .item.pref { border-color: var(--verde-escuro); background: var(--verde-escuro); }
@@ -518,8 +530,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
   .artigos, .ficha, .bom, .vendas, .painel { grid-template-columns: minmax(0, 1fr); }
   .stock .filtros .campo { width: 100%; }
   .item { grid-template-columns: 18px minmax(0, 1fr) 64px 52px; grid-template-areas: "visto nome nome nome" ". acoes qtd un" ". extra extra extra"; }
-  .item.alt, .itens > select { margin-left: 12px; }
-  .item.junto, .itens > select.sel-junto { margin-left: 24px; }
+  .item .tag-alt { display: none; }      /* sem espaço: o botão («Tirar alternativo», «Tirar artigo») já o diz */
+  .item.alt, .itens > .escolha { margin-left: 12px; }
+  .item.junto, .itens > .escolha.sel-junto { margin-left: 24px; }
   #tHist :is(col, th, td):nth-child(3) { display: none; }      /* contacto: está no detalhe da venda; assim o artigo vê-se logo */
   .campos.reparacao, .campos-linha, .campos.lote { grid-template-columns: minmax(0, 1fr); }
   .dlg { padding: 16px; }
@@ -1258,6 +1271,15 @@ window.criarDB = ({ nuvem, local, conta: contaNuvem, agora = () => new Date(), p
     catch (e) { try { await atualizarLinha(linha.id, daLinha); } catch { /* fica o erro da 2.ª */ } throw e; }
   }
 
+  // Tirar o 1.º artigo de um alternativo com vários: `outro` (um dos juntos) passa para o lugar dele, que é a cabeça
+  // do conjunto. Se a 2.ª escrita falhar, desfaz a 1.ª.
+  async function tirarCabeca(alt, outro) {
+    await atualizarAlternativa(outro.id, { ativo: false });
+    try {
+      await atualizarAlternativa(alt.id, { material_id: outro.material_id, quantidade: outro.quantidade, quantidade_registo: outro.quantidade_registo, unidade_registo: outro.unidade_registo });
+    } catch (e) { try { await atualizarAlternativa(outro.id, { ativo: true }); } catch { /* fica o erro da 2.ª */ } throw e; }
+  }
+
   // ----- entradas e stock -----
   const CAMPOS_ENTRADA = colunas('id,criado_em,data,artigo_id,quantidade,preco_unitario,unidade_registo,quantidade_registo,preco_registo,utilizador,anulada,anulada_por,anulada_em,corrigida_por,corrigida_em,desanulada_por,desanulada_em');
   const entrada = e => ({ ...CAMPOS_ENTRADA(e), quantidade: Number(e.quantidade), preco_unitario: Number(e.preco_unitario), quantidade_registo: num(e.quantidade_registo), preco_registo: num(e.preco_registo) });
@@ -1559,7 +1581,7 @@ window.criarDB = ({ nuvem, local, conta: contaNuvem, agora = () => new Date(), p
 
   return { pronta, abrir, estado, conta, falhaEntrar, entrar, sair, aoPrecisarDeEntrar,
            listarArtigos, criarArtigo, atualizarArtigo, bomAtiva, movimentosDe, criarLinha, atualizarLinha, criarAlternativa, atualizarAlternativa,
-           tornarPreferencial, recalcularBomDoMaterial,
+           tornarPreferencial, tirarCabeca, recalcularBomDoMaterial,
            listarEntradas, criarEntrada, atualizarEntrada, anularEntrada, desanularEntrada, movimentosStock, entradasParaCusto,
            criarAcerto, anularAcerto, desanularAcerto,
            dadosPainel, primeiraData, vendedoresConhecidos, listarVendas, gravarVenda, anularVenda, desanularVenda,
@@ -3010,11 +3032,54 @@ const Artigos = (() => {
     return [...ok.filter(a => a.ativo), ...ok.filter(a => !a.ativo)]
       .sort((x, y) => (!x.ativo - !y.ativo) || x.nome.localeCompare(y.nome, 'pt'));
   }
+  // Procura: sem acentos nem maiúsculas, «x» encontra «×»; as palavras podem vir por qualquer ordem.
+  const paraProcurar = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/×/g, 'x');
+  let nSeletor = 0;
+  // Escolher um artigo escrevendo (nome ou código): setas e Enter, ou clique. Só uma opção da lista conta;
+  // o texto por escolher apaga-se ao sair do campo.
   function seletor(rotuloTxt, opcoes, aoEscolher) {
-    const s = el('select', { 'aria-label': rotuloTxt }, el('option', { value: '' }, rotuloTxt),
-      opcoes.map(o => el('option', { value: o.id }, o.nome + (o.ativo ? '' : ' (descontinuado)'))));
-    s.addEventListener('change', () => s.value && aoEscolher(s.value));
-    return s;
+    const idLista = 'escolha' + (++nSeletor);
+    const ul = el('ul', { id: idLista, role: 'listbox', 'aria-label': rotuloTxt, hidden: true });
+    const inp = el('input', { type: 'text', placeholder: rotuloTxt, autocomplete: 'off', role: 'combobox', 'aria-label': rotuloTxt,
+      'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': idLista });
+    const todas = opcoes.map(o => ({ o, chave: paraProcurar(`${o.nome} ${o.codigo || ''}`) }));
+    let vistas = [], ativa = -1;
+    const marcar = i => {
+      ativa = i;
+      [...ul.children].forEach((li, k) => { if (vistas.length) li.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+      if (i < 0) return inp.removeAttribute('aria-activedescendant');
+      inp.setAttribute('aria-activedescendant', ul.children[i].id);
+      const li = ul.children[i];      // desloca só a lista, nunca a página
+      if (li.offsetTop < ul.scrollTop) ul.scrollTop = li.offsetTop;
+      else if (li.offsetTop + li.offsetHeight > ul.scrollTop + ul.clientHeight) ul.scrollTop = li.offsetTop + li.offsetHeight - ul.clientHeight;
+    };
+    const fechar = () => { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); marcar(-1); };
+    const escolher = o => { inp.value = ''; fechar(); aoEscolher(o.id); };
+    const abrirLista = () => {
+      const palavras = paraProcurar(inp.value).split(/\s+/).filter(Boolean), estavaFechada = ul.hidden;
+      vistas = todas.filter(t => palavras.every(p => t.chave.includes(p))).map(t => t.o);
+      ul.replaceChildren(...(vistas.length ? vistas.map((o, i) => el('li', { id: `${idLista}-${i}`, role: 'option', onclick: () => escolher(o), onmousemove: () => ativa !== i && marcar(i) },
+        o.nome + (o.ativo ? '' : ' (descontinuado)'))) : [el('li', { class: 'vazio' }, 'Nenhum artigo.')]));
+      ul.hidden = false; ul.scrollTop = 0; inp.setAttribute('aria-expanded', 'true');
+      marcar(palavras.length && vistas.length ? 0 : -1);      // a escrever, o Enter escolhe o primeiro
+      if (estavaFechada) ul.scrollIntoView({ block: 'nearest' });
+    };
+    ul.addEventListener('mousedown', e => e.preventDefault());      // clicar na lista (ou na barra) não tira o foco do campo
+    inp.addEventListener('focus', abrirLista);
+    inp.addEventListener('click', () => { if (ul.hidden) abrirLista(); });
+    inp.addEventListener('input', abrirLista);
+    inp.addEventListener('blur', () => { inp.value = ''; fechar(); });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (ul.hidden) abrirLista();
+        if (!vistas.length) return;
+        const n = vistas.length, d = e.key === 'ArrowDown' ? 1 : -1;
+        marcar(ativa < 0 ? (d > 0 ? 0 : n - 1) : (ativa + d + n) % n);
+      } else if (e.key === 'Enter') { e.preventDefault(); if (!ul.hidden && ativa >= 0) escolher(vistas[ativa]); }
+      else if (e.key === 'Escape' && !ul.hidden) { e.preventDefault(); inp.value = ''; fechar(); }
+    });
+    return el('div', { class: 'escolha' }, inp, ul);
   }
   function recusarCiclo(pai, filhoId) {
     erroBom = `Não é possível: «${pai.nome}» já faz parte de «${porId(filhoId).nome}».`;
@@ -3071,13 +3136,13 @@ const Artigos = (() => {
   }
 
   // Um cartão da BOM: visto | nome | etiqueta e botões | quantidade | unidade; avisos e interior por baixo.
-  // `junto`: artigo junto a um alternativo (sem visto, «+» no lugar dele); `motivo`: porque não pode ser preferencial.
-  function item(reg, { preferido, junto = false, grupo, podePreferir = true, motivo = 'Já é preferencial noutro componente desta BOM.', aoPreferir, acoes, gravarReg, chave }) {
+  // `junto`: artigo de um alternativo com vários (sem visto; do 2.º em diante, `mais` = «+» no lugar dele).
+  function item(reg, { preferido, junto = false, mais = '', grupo, podePreferir = true, aoPreferir, acoes, gravarReg, chave }) {
     const artigo = porId(reg.material_id);
     const erro = el('div', { class: 'erro' });
     const [inp, un] = quantidadeEUnidade(reg, artigo, gravarReg, erro);
-    const visto = junto ? el('span', { class: 'mais', 'aria-hidden': 'true' }, '+') : el('input', { type: 'radio', class: 'visto', name: grupo, checked: preferido, disabled: !preferido && !podePreferir,
-      'aria-label': `Preferencial: ${artigo ? artigo.nome : ''}`, title: !preferido && !podePreferir ? motivo : 'Marcar como preferencial',
+    const visto = junto ? el('span', { class: 'mais', 'aria-hidden': 'true' }, mais) : el('input', { type: 'radio', class: 'visto', name: grupo, checked: preferido, disabled: !preferido && !podePreferir,
+      'aria-label': `Preferencial: ${artigo ? artigo.nome : ''}`, title: !preferido && !podePreferir ? 'Já é preferencial noutro componente desta BOM.' : 'Marcar como preferencial',
       onchange: () => aoPreferir && aoPreferir() });
     return el('div', { class: 'item ' + (preferido ? 'pref' : junto ? 'junto' : 'alt') }, visto,
       el('div', { class: 'nome', title: artigo ? artigo.nome + (artigo.ativo ? '' : ' (descontinuado)') : '' }, seta(chave, reg.material_id), ...nomeDe(reg.material_id)),
@@ -3086,6 +3151,15 @@ const Artigos = (() => {
       el('div', { class: 'extra' }, erro,
         artigo && artigo.tipo === 'assembly' && !temBom(artigo.id) && el('div', { class: 'aviso-linha' }, SEM_BOM),
         abertos.has(chave) && artigo && arvore(artigo.id, new Set([selId, artigo.id]))));
+  }
+
+  // Cabeçalho de um alternativo com vários artigos: «X + Y» (só para se ver; não é um artigo nem fica na lista).
+  function cartaoConjunto(artigosDele, aoTirar) {
+    const nome = artigosDele.map(r => porId(r.material_id)?.nome || '?').join(' + ');
+    return el('div', { class: 'item alt conjunto' },
+      el('input', { type: 'radio', class: 'visto', disabled: true, 'aria-label': `Preferencial: ${nome}`, title: 'Um alternativo com vários artigos não pode ser preferencial.' }),
+      el('div', { class: 'nome', title: nome }, nome),
+      el('div', { class: 'acoes' }, el('span', { class: 'tag-alt' }, 'Alternativo'), el('button', { class: 'lnk', type: 'button', onclick: aoTirar }, 'Tirar alternativo')));
   }
 
   function seccaoBom(produto) {
@@ -3099,15 +3173,25 @@ const Artigos = (() => {
         acoes: [el('button', { class: 'lnk', type: 'button', onclick: () => mudarBom(() => DB.atualizarLinha(l.id, { ativo: false })) }, 'Tirar linha')] })];
       for (const t of alts) {
         const juntos = juntosDe(bom, t.id);
-        cartoes.push(item(t, { preferido: false, grupo: 'pref-' + l.id, chave: 't' + t.id,
-        podePreferir: !prefs.has(t.material_id) && !juntos.length,
-        motivo: juntos.length ? 'Um alternativo com vários artigos não pode ser preferencial.' : undefined,
-        aoPreferir: () => mudarBom(() => DB.tornarPreferencial(l, t)),
-        gravarReg: c => DB.atualizarAlternativa(t.id, c),
-        acoes: [el('button', { class: 'lnk', type: 'button', onclick: () => mudarBom(() => DB.atualizarAlternativa(t.id, { ativo: false })) }, 'Tirar alternativo')] }));
-        for (const j of juntos) cartoes.push(item(j, { preferido: false, junto: true, chave: 't' + j.id,
-          gravarReg: c => DB.atualizarAlternativa(j.id, c),
-          acoes: [el('button', { class: 'lnk', type: 'button', onclick: () => mudarBom(() => DB.atualizarAlternativa(j.id, { ativo: false })) }, 'Tirar artigo')] }));
+        const tirarAlt = () => mudarBom(() => DB.atualizarAlternativa(t.id, { ativo: false }));
+        if (!juntos.length) cartoes.push(item(t, { preferido: false, grupo: 'pref-' + l.id, chave: 't' + t.id,
+          podePreferir: !prefs.has(t.material_id),
+          aoPreferir: () => mudarBom(() => DB.tornarPreferencial(l, t)),
+          gravarReg: c => DB.atualizarAlternativa(t.id, c),
+          acoes: [el('button', { class: 'lnk', type: 'button', onclick: tirarAlt }, 'Tirar alternativo')] }));
+        else {
+          // Tirar o 1.º: outro artigo do conjunto toma o lugar dele, desde que não seja já outro alternativo desta linha.
+          const tirarPrimeiro = () => {
+            const outro = juntos.find(j => !alts.some(a => a.material_id === j.material_id));
+            if (outro) return mudarBom(() => DB.tirarCabeca(t, outro));
+            erroBom = `Não é possível: «${porId(juntos[0].material_id)?.nome || '?'}» já é outro alternativo deste componente.`;
+            desenharFicha();
+          };
+          cartoes.push(cartaoConjunto([t, ...juntos], tirarAlt));
+          for (const j of [t, ...juntos]) cartoes.push(item(j, { preferido: false, junto: true, mais: j === t ? '' : '+', chave: 't' + j.id,
+            gravarReg: c => DB.atualizarAlternativa(j.id, c),
+            acoes: [el('button', { class: 'lnk', type: 'button', onclick: j === t ? tirarPrimeiro : () => mudarBom(() => DB.atualizarAlternativa(j.id, { ativo: false })) }, 'Tirar artigo')] }));
+        }
         // Artigos a juntar: qualquer componente ou assembly, exceto o próprio produto e os que já estão neste alternativo.
         const maisJunto = seletor('+ Juntar artigo a este alternativo…', candidatos(new Set([produto.id, t.material_id, ...juntos.map(j => j.material_id)])), id => {
           if (criaCiclo(produto.id, id, bom, artigoDe)) return recusarCiclo(produto, id);
