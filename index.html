@@ -231,6 +231,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
 .itens { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
 .itens > * { min-width: 0; }
 .item.alt, .itens > select { margin-left: 24px; }
+.item.junto, .itens > select.sel-junto { margin-left: 48px; }
+.item .mais { grid-area: visto; text-align: center; color: var(--muted); }
 .itens > select { height: 28px; font-size: 13px; padding: 0 8px; }
 .item { display: grid; grid-template-columns: 18px minmax(0, 1fr) 170px 64px 52px; grid-template-areas: "visto nome acoes qtd un" ". extra extra extra extra";
   column-gap: 8px; row-gap: 2px; align-items: center; border: 1px solid var(--hairline); border-left-width: 3px; padding: 3px 6px; color: var(--body-strong); font-size: 14px; }
@@ -298,8 +300,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
 .stock-ao-lado .neg { color: var(--negativo); }
 
 /* ---------- Stock ---------- */
-.stock { padding: 24px 0 64px; display: grid; gap: 24px; }
-.stock-tabelas { display: grid; gap: 24px; }
+.stock { padding: 24px 0 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }      /* tabelas largas deslizam dentro da sua caixa */
+.stock-tabelas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .stock h3 { margin: 0 0 8px; color: var(--on-dark); font-size: 18px; font-weight: 700; }
 .stock .filtros { gap: 24px; align-items: end; }
 .stock .filtros .campo { width: 320px; }
@@ -323,6 +325,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
 /* Árvore da BOM no pop-up «Componentes»: linhas contínuas desenhadas com CSS, 20px por nível. */
 .tabela tr.det td { background: var(--surface-soft); color: var(--body); }
 .tabela tr.det.sub td.arv { font-weight: 700; color: var(--on-dark); }
+.tabela tr.det.bom-cab td { color: var(--muted); font-weight: 700; }
 .tabela tr.det.limita td { color: var(--on-dark); font-weight: 700; }
 .tabela tr.det td.arv .cod { font-weight: 300; }
 .tabela td.arv { overflow: visible; padding-top: 0; padding-bottom: 0; }
@@ -421,7 +424,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
   .p-par.p12 .info.dir::after { left: -8px; right: auto; } }      /* um bloco por linha: a dica abre para a direita */
 @media (max-width: 1199px) { .p-par, .p-par.p12 { grid-template-columns: 1fr; }      /* abaixo de 1200 px, lado a lado ficava estreito e cortava os nomes */
   .painel .info.dir::after { left: -8px; right: auto; } }      /* um bloco por linha: o «i» fica à esquerda e a dica abre para a direita */
-@media (max-width: 899px) { .p-topo { grid-template-columns: 1fr; } .p-cartoes { grid-template-rows: none; grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 899px) { .p-topo { grid-template-columns: 1fr; } .p-cartoes { grid-template-rows: none; grid-template-columns: repeat(2, 1fr); }
+  .p-cartao:nth-child(2n) .info::after { left: auto; right: -8px; transform: none; } }      /* cartões da direita: a dica, mesmo invisível, alargava a página */
 
 /* ---------- Vendas ---------- */
 .vendas { padding: 24px 0 64px; display: grid; gap: 24px; }
@@ -482,7 +486,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
   .tabela.livre .info:is(:hover, :focus, :focus-visible)::after { display: block; opacity: 1; position: fixed !important; inset: auto 16px 16px 16px !important;
     transform: none !important; width: auto; max-width: none !important; }
 }
+@media (max-width: 899px) { .topnav .btn { width: 96px; min-width: 0; } }      /* «Sair» mais estreito: os separadores cabem todos numa linha */
+/* Até 860 px os separadores já não cabem ao lado da marca: cabeçalho em duas linhas (marca, engrenagem e «Sair» em cima;
+   os separadores, todos iguais, por baixo) e o 2.º cabeçalho deixa de ser fixo (em ecrãs baixos os dois fixos tapavam meio ecrã). */
 @media (max-width: 860px) {
+  .topnav { flex-wrap: wrap; gap: 0 8px; padding-top: 8px; }
+  .marca { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .tabs { order: 9; flex: 1 0 100%; margin-top: 4px; }
+  .tabs button { flex: 1 1 0; min-width: 0; padding: 10px 2px 8px; white-space: normal; line-height: 1.2; }
+  .cab { position: static; }
   .entrar { grid-template-columns: 1fr; gap: 40px; padding-block: 40px; }
   .form { max-width: none; }
   .artigos { grid-template-columns: 1fr; } .lista { border-right: 0; padding-right: 0; } .ficha { padding-left: 0; }
@@ -491,15 +503,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
   .add { grid-template-columns: 1fr; }
 }
 /* Telemóvel (até 600 px): nada obriga a deslocar a página na horizontal; tabelas largas deslizam dentro da sua caixa.
-   Cabeçalho em duas linhas (marca, engrenagem e «Sair» em cima; os separadores, todos iguais, por baixo) e o 2.º
-   cabeçalho deixa de ser fixo (em ecrãs baixos os dois fixos tapavam meio ecrã). Acima de 600 px nada muda. */
+   O cabeçalho em duas linhas vem da regra dos 860 px. */
 @media (max-width: 600px) {
-  .topnav { flex-wrap: wrap; gap: 0 8px; padding-top: 8px; }
-  .marca { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .topnav .btn { width: 96px; }
-  .tabs { order: 9; flex: 1 0 100%; margin-top: 4px; }
-  .tabs button { flex: 1 1 0; min-width: 0; padding: 10px 2px 8px; white-space: normal; line-height: 1.2; }
-  .cab { position: static; flex-wrap: wrap; }
+  .cab { flex-wrap: wrap; }
   .cab > div:first-child { flex: 1 1 100%; min-width: 0; }
   .subtabs button { flex: 1 1 0; min-width: 0; }
   .p-seletor { justify-items: start; }
@@ -509,10 +515,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
   .p-linhas .l { height: auto; min-height: 40px; padding-block: 4px; }
   .p-linhas .l > span:first-child { white-space: normal; }
   .p-linhas .vals { grid-template-columns: 56px 104px; column-gap: 8px; }
-  .artigos, .ficha, .bom, .stock, .stock-tabelas, .vendas, .painel { grid-template-columns: minmax(0, 1fr); }
+  .artigos, .ficha, .bom, .vendas, .painel { grid-template-columns: minmax(0, 1fr); }
   .stock .filtros .campo { width: 100%; }
   .item { grid-template-columns: 18px minmax(0, 1fr) 64px 52px; grid-template-areas: "visto nome nome nome" ". acoes qtd un" ". extra extra extra"; }
   .item.alt, .itens > select { margin-left: 12px; }
+  .item.junto, .itens > select.sel-junto { margin-left: 24px; }
   #tHist :is(col, th, td):nth-child(3) { display: none; }      /* contacto: está no detalhe da venda; assim o artigo vê-se logo */
   .campos.reparacao, .campos-linha, .campos.lote { grid-template-columns: minmax(0, 1fr); }
   .dlg { padding: 16px; }
@@ -911,7 +918,8 @@ const REGRAS = {
     obrigatorios: ['id', 'criado_em', 'bom_linha_id', 'material_id', 'ativo'],
     unicos: [
       _unico('vs_bom_alternativas_pkey', ['id']),
-      _unico('vs_bom_alternativas_material_unico', ['bom_linha_id', 'material_id'], r => r.ativo === true),
+      // junto_de = id do alternativo a que este artigo se junta (alternativo com vários artigos); nulo = é ele o alternativo
+      _unico('vs_bom_alternativas_material_unico', ['bom_linha_id', r => r.junto_de || '', 'material_id'], r => r.ativo === true),
     ],
     checks: [
       _chk('vs_bom_alternativas_unidade_registo_check', _unidadeReg),
@@ -1195,7 +1203,7 @@ window.criarDB = ({ nuvem, local, conta: contaNuvem, agora = () => new Date(), p
                          equiv_un: num(a.equiv_un), equiv_kg: num(a.equiv_kg), equiv_m: num(a.equiv_m) });
   const qtds = x => ({ ...x, quantidade: Number(x.quantidade), quantidade_registo: x.quantidade_registo === null ? null : Number(x.quantidade_registo) });
   const CAMPOS_BOM_LINHA = colunas('id,produto_id,material_id,quantidade,quantidade_registo,unidade_registo');
-  const CAMPOS_BOM_ALT = colunas('id,bom_linha_id,material_id,quantidade,quantidade_registo,unidade_registo');
+  const CAMPOS_BOM_ALT = colunas('id,bom_linha_id,material_id,quantidade,quantidade_registo,unidade_registo,junto_de');
 
   const listarArtigos = async () => { await ler(); return ordenar(regs('artigos'), 'nome', 'id').map(artigo); };
   const criarArtigo = async c => artigo((await inserir('artigos', [c]))[0]);
@@ -1207,7 +1215,8 @@ window.criarDB = ({ nuvem, local, conta: contaNuvem, agora = () => new Date(), p
     const linhas = ordenar(regs('bom_linhas').filter(l => l.ativo === true), 'criado_em', 'id').map(CAMPOS_BOM_LINHA);
     const alternativas = ordenar(regs('bom_alternativas').filter(a => a.ativo === true), 'criado_em', 'id').map(CAMPOS_BOM_ALT);
     const ids = new Set(linhas.map(l => l.id));
-    return { linhas: linhas.map(qtds), alternativas: alternativas.filter(a => ids.has(a.bom_linha_id)).map(qtds) };
+    const idsAlt = new Set(alternativas.map(a => a.id));      // tirar um alternativo tira também os artigos juntos a ele
+    return { linhas: linhas.map(qtds), alternativas: alternativas.filter(a => ids.has(a.bom_linha_id) && (!a.junto_de || idsAlt.has(a.junto_de))).map(qtds) };
   }
   // Há algum movimento do artigo (entradas, linhas de venda, consumos ou reparações, mesmo anulados)?
   async function movimentosDe(id) {
@@ -1220,9 +1229,9 @@ window.criarDB = ({ nuvem, local, conta: contaNuvem, agora = () => new Date(), p
     soId((await inserir('bom_linhas', [{ produto_id: produtoId, material_id: materialId, quantidade: quantidadeBase,
       quantidade_registo: quantidadeRegisto, unidade_registo: unidadeRegisto }]))[0]);
   const atualizarLinha = async (id, c) => soId(umSo(await mudar('bom_linhas', id, c)));
-  const criarAlternativa = async (linhaId, materialId, quantidadeRegisto, unidadeRegisto, quantidadeBase) =>
+  const criarAlternativa = async (linhaId, materialId, quantidadeRegisto, unidadeRegisto, quantidadeBase, juntoDe = null) =>
     soId((await inserir('bom_alternativas', [{ bom_linha_id: linhaId, material_id: materialId, quantidade: quantidadeBase,
-      quantidade_registo: quantidadeRegisto, unidade_registo: unidadeRegisto }]))[0]);
+      quantidade_registo: quantidadeRegisto, unidade_registo: unidadeRegisto, ...(juntoDe ? { junto_de: juntoDe } : {}) }]))[0]);
   const atualizarAlternativa = async (id, c) => soId(umSo(await mudar('bom_alternativas', id, c)));
 
   // Depois de mudar uma equivalência: linhas e alternativos escritos noutra unidade mantêm o que foi
@@ -2216,11 +2225,13 @@ function validarValor(texto, maxCasas) {
 /* ---------- árvore de BOM (vários níveis), protegida contra ciclos ---------- */
 // bom = { linhas, alternativas } de todas as assemblies.
 const linhasDe = (bom, produtoId) => bom.linhas.filter(l => l.produto_id === produtoId);
-const altsDe = (bom, linhaId) => bom.alternativas.filter(a => a.bom_linha_id === linhaId);
+const altsDe = (bom, linhaId) => bom.alternativas.filter(a => a.bom_linha_id === linhaId && !a.junto_de);
+// Artigos juntos a um alternativo (alternativo com vários artigos: gastam-se todos).
+const juntosDe = (bom, altId) => bom.alternativas.filter(a => a.junto_de === altId);
 // Todos os artigos abaixo de uma assembly (linhas e alternativos), sem repetir os já visitados.
 function descendentes(assemblyId, bom, artigoDe, visitados = new Set()) {
   for (const l of linhasDe(bom, assemblyId))
-    for (const m of [l.material_id, ...altsDe(bom, l.id).map(a => a.material_id)]) {
+    for (const m of [l.material_id, ...bom.alternativas.filter(a => a.bom_linha_id === l.id).map(a => a.material_id)]) {
       if (visitados.has(m)) continue;
       visitados.add(m);
       if (artigoDe(m)?.tipo === 'assembly') descendentes(m, bom, artigoDe, visitados);
@@ -2342,13 +2353,17 @@ function podeMudarAcerto(z, todos) {
 /* ---------- Vendas: funções puras ---------- */
 const escolhido = no => no.opcoes[no.escolha].artigo;
 // Nome de um nó no caminho `origem`: o artigo, ou «preferencial → alt. escolhido».
-const nomeNo = no => no.escolha === 0 ? no.opcoes[0].artigo.nome : `${no.opcoes[0].artigo.nome} → alt. ${escolhido(no).nome}`;
+const nomeNo = no => no.juntoDe ? `${no.juntoDe.nome} → alt. ${escolhido(no).nome}` : no.escolha === 0 ? no.opcoes[0].artigo.nome : `${no.opcoes[0].artigo.nome} → alt. ${escolhido(no).nome}`;
 // No = { opcoes: Opcao[], escolha, q, filhos: No[], semBom, ciclo }; Opcao = { artigo, qBom (base), unidade_registo }.
 // `caminho` (ids das assemblies acima) guarda-se no nó para `escolher` detetar ciclos.
+// Alternativo com vários artigos: Opcao.juntos = Opcao[]; escolhido, o nó ganha `juntos` = No[] (um por artigo junto, com
+// `juntoDe` = o preferencial), que contam como irmãos dele: percorrer sempre com comJuntos(lista).
+const comJuntos = lista => lista.flatMap(no => [no, ...(no.juntos || [])]);
+const nomeOpcao = o => [o, ...(o.juntos || [])].map(x => x.artigo.nome).join(' + ');
 function arvoreVenda(assemblyId, bom, artigoDe, caminho = [assemblyId]) {
   return linhasDe(bom, assemblyId).map(l => {
     const opcao = r => { const a = artigoDe(r.material_id); return { artigo: a, qBom: r.quantidade, unidade_registo: r.unidade_registo || a.unidade }; };
-    const no = { opcoes: [opcao(l), ...altsDe(bom, l.id).map(opcao)], escolha: 0, q: l.quantidade, filhos: [], semBom: false, ciclo: false, caminho };
+    const no = { opcoes: [opcao(l), ...altsDe(bom, l.id).map(r => ({ ...opcao(r), juntos: juntosDe(bom, r.id).map(opcao) }))], escolha: 0, q: l.quantidade, filhos: [], semBom: false, ciclo: false, caminho };
     construirFilhos(no, bom, artigoDe);
     return no;
   });
@@ -2356,6 +2371,11 @@ function arvoreVenda(assemblyId, bom, artigoDe, caminho = [assemblyId]) {
 function construirFilhos(no, bom, artigoDe) {
   const a = escolhido(no);
   no.filhos = []; no.semBom = false; no.ciclo = false;
+  no.juntos = (no.opcoes[no.escolha].juntos || []).map(o => {
+    const j = { opcoes: [o], escolha: 0, q: o.qBom, filhos: [], semBom: false, ciclo: false, caminho: no.caminho, juntoDe: no.opcoes[0].artigo };
+    construirFilhos(j, bom, artigoDe);
+    return j;
+  });
   if (a.tipo !== 'assembly') return;
   if (no.caminho.includes(a.id)) { no.ciclo = true; return; }
   no.semBom = linhasDe(bom, a.id).length === 0;
@@ -2366,7 +2386,7 @@ const totalNo = (q, multPai) => r6(q * multPai);
 // Só componentes, um por ramo, pela ordem da árvore; ramos com total 0 não entram.
 function consumosDaArvore(nos, qtdVendida, artigoDe) {
   const out = [];
-  const descer = (lista, mult, cam) => lista.forEach(no => {
+  const descer = (lista, mult, cam) => comJuntos(lista).forEach(no => {
     const a = escolhido(no), t = totalNo(no.q, mult);
     if (!(t > 0)) return;
     const c = [...cam, nomeNo(no)];
@@ -2383,19 +2403,27 @@ function consumosDaLinhaVenda(linha, qBase, artigoDe) {
     .map(x => ({ material_id: x.material_id, quantidade: x.quantidade, origem: 'extra: ' + artigoDe(x.material_id).nome }));
   return [...consumosDaArvore(linha.nos || [], qBase, artigoDe), ...extras];
 }
+// Para mostrar um consumo gravado: { nome } do componente que saiu e { nota } de onde veio (do caminho `origem`):
+// a troca mais funda («em vez de …»), senão a subassembly («de …»), senão nada.
+function partesOrigem(origem) {
+  if (origem.startsWith('extra: ')) return { nome: origem.slice(7), nota: 'extra' };
+  const partes = origem.split(' › ').map(x => x.split(' → alt. '));
+  const nome = partes[partes.length - 1].slice(-1)[0], troca = partes.filter(x => x.length > 1).pop();
+  return { nome, nota: troca ? `em vez de ${troca[0]}` : partes.length > 1 ? `de ${partes[partes.length - 2][0]}` : '' };
+}
 function assembliesSemBom(nos, raiz) {
   const r = new Set();
   if (!nos.length) r.add(raiz.nome);
-  const descer = lista => lista.forEach(no => { if (!(no.q > 0)) return; if (no.semBom) r.add(escolhido(no).nome); descer(no.filhos); });
+  const descer = lista => comJuntos(lista).forEach(no => { if (!(no.q > 0)) return; if (no.semBom) r.add(escolhido(no).nome); descer(no.filhos); });
   descer(nos);
   return [...r];
 }
 // Diferenças em relação aos preferenciais; `qtd` (por defeito 1) multiplica os totais mostrados.
 function resumoBom(nos, qtd = 1, extras = [], artigoDe = null) {
   const completo = [];
-  const descer = (lista, mult) => lista.forEach(no => {
+  const descer = (lista, mult) => comJuntos(lista).forEach(no => {
     const a = escolhido(no), t = totalNo(no.q, mult);
-    if (no.escolha !== 0) completo.push(`→ ${a.nome}`);
+    if (no.escolha !== 0) completo.push(`→ ${nomeOpcao(no.opcoes[no.escolha])}`);
     if (t !== totalNo(no.opcoes[no.escolha].qBom, mult)) completo.push(`${a.nome}: ${fmt(t, 0, 3)}`);
     if (t > 0) descer(no.filhos, t);
   });
@@ -3000,7 +3028,8 @@ const Artigos = (() => {
     return el('div', { class: 'arvore' }, ls.map(l => {
       const m = porId(l.material_id) || { nome: '?', unidade: 'un' };
       const u = l.unidade_registo || m.unidade, qr = l.quantidade_registo ?? l.quantidade;
-      const alts = altsDe(bom, l.id).map(t => { const am = porId(t.material_id); return `${am ? am.nome : '?'} ${mostrarQtd(t.quantidade_registo ?? t.quantidade, t.unidade_registo || am?.unidade)} ${t.unidade_registo || am?.unidade}`; }).join(' · ');
+      const txtAlt = t => { const am = porId(t.material_id); return `${am ? am.nome : '?'} ${mostrarQtd(t.quantidade_registo ?? t.quantidade, t.unidade_registo || am?.unidade)} ${t.unidade_registo || am?.unidade}`; };
+      const alts = altsDe(bom, l.id).map(t => [t, ...juntosDe(bom, t.id)].map(txtAlt).join(' + ')).join(' · ');
       let sub = null;
       if (m.tipo === 'assembly') sub = caminho.has(m.id) ? el('div', { class: 'aviso-linha' }, `Ciclo na BOM de «${m.nome}».`) : arvore(m.id, new Set([...caminho, m.id]));
       return el('div', {}, `${m.nome} — ${mostrarQtd(qr, u)} ${u}`, alts ? el('span', { class: 'alt' }, `   alt.: ${alts}`) : null, sub);
@@ -3042,17 +3071,18 @@ const Artigos = (() => {
   }
 
   // Um cartão da BOM: visto | nome | etiqueta e botões | quantidade | unidade; avisos e interior por baixo.
-  function item(reg, { preferido, grupo, podePreferir = true, aoPreferir, acoes, gravarReg, chave }) {
+  // `junto`: artigo junto a um alternativo (sem visto, «+» no lugar dele); `motivo`: porque não pode ser preferencial.
+  function item(reg, { preferido, junto = false, grupo, podePreferir = true, motivo = 'Já é preferencial noutro componente desta BOM.', aoPreferir, acoes, gravarReg, chave }) {
     const artigo = porId(reg.material_id);
     const erro = el('div', { class: 'erro' });
     const [inp, un] = quantidadeEUnidade(reg, artigo, gravarReg, erro);
-    const visto = el('input', { type: 'radio', class: 'visto', name: grupo, checked: preferido, disabled: !preferido && !podePreferir,
-      'aria-label': `Preferencial: ${artigo ? artigo.nome : ''}`, title: !preferido && !podePreferir ? 'Já é preferencial noutro componente desta BOM.' : 'Marcar como preferencial',
+    const visto = junto ? el('span', { class: 'mais', 'aria-hidden': 'true' }, '+') : el('input', { type: 'radio', class: 'visto', name: grupo, checked: preferido, disabled: !preferido && !podePreferir,
+      'aria-label': `Preferencial: ${artigo ? artigo.nome : ''}`, title: !preferido && !podePreferir ? motivo : 'Marcar como preferencial',
       onchange: () => aoPreferir && aoPreferir() });
-    return el('div', { class: 'item ' + (preferido ? 'pref' : 'alt') }, visto,
+    return el('div', { class: 'item ' + (preferido ? 'pref' : junto ? 'junto' : 'alt') }, visto,
       el('div', { class: 'nome', title: artigo ? artigo.nome + (artigo.ativo ? '' : ' (descontinuado)') : '' }, seta(chave, reg.material_id), ...nomeDe(reg.material_id)),
       inp, un,
-      el('div', { class: 'acoes' }, el('span', { class: preferido ? 'tag-pref' : 'tag-alt' }, preferido ? 'Preferencial' : 'Alternativo'), acoes),
+      el('div', { class: 'acoes' }, el('span', { class: preferido ? 'tag-pref' : 'tag-alt' }, preferido ? 'Preferencial' : junto ? 'Em conjunto' : 'Alternativo'), acoes),
       el('div', { class: 'extra' }, erro,
         artigo && artigo.tipo === 'assembly' && !temBom(artigo.id) && el('div', { class: 'aviso-linha' }, SEM_BOM),
         abertos.has(chave) && artigo && arvore(artigo.id, new Set([selId, artigo.id]))));
@@ -3067,11 +3097,25 @@ const Artigos = (() => {
       const cartoes = [item(l, { preferido: true, grupo: 'pref-' + l.id, chave: 'l' + l.id,
         gravarReg: c => DB.atualizarLinha(l.id, c),
         acoes: [el('button', { class: 'lnk', type: 'button', onclick: () => mudarBom(() => DB.atualizarLinha(l.id, { ativo: false })) }, 'Tirar linha')] })];
-      for (const t of alts) cartoes.push(item(t, { preferido: false, grupo: 'pref-' + l.id, chave: 't' + t.id,
-        podePreferir: !prefs.has(t.material_id),
+      for (const t of alts) {
+        const juntos = juntosDe(bom, t.id);
+        cartoes.push(item(t, { preferido: false, grupo: 'pref-' + l.id, chave: 't' + t.id,
+        podePreferir: !prefs.has(t.material_id) && !juntos.length,
+        motivo: juntos.length ? 'Um alternativo com vários artigos não pode ser preferencial.' : undefined,
         aoPreferir: () => mudarBom(() => DB.tornarPreferencial(l, t)),
         gravarReg: c => DB.atualizarAlternativa(t.id, c),
         acoes: [el('button', { class: 'lnk', type: 'button', onclick: () => mudarBom(() => DB.atualizarAlternativa(t.id, { ativo: false })) }, 'Tirar alternativo')] }));
+        for (const j of juntos) cartoes.push(item(j, { preferido: false, junto: true, chave: 't' + j.id,
+          gravarReg: c => DB.atualizarAlternativa(j.id, c),
+          acoes: [el('button', { class: 'lnk', type: 'button', onclick: () => mudarBom(() => DB.atualizarAlternativa(j.id, { ativo: false })) }, 'Tirar artigo')] }));
+        // Artigos a juntar: qualquer componente ou assembly, exceto o próprio produto e os que já estão neste alternativo.
+        const maisJunto = seletor('+ Juntar artigo a este alternativo…', candidatos(new Set([produto.id, t.material_id, ...juntos.map(j => j.material_id)])), id => {
+          if (criaCiclo(produto.id, id, bom, artigoDe)) return recusarCiclo(produto, id);
+          mudarBom(() => DB.criarAlternativa(l.id, id, 1, porId(id).unidade, 1, t.id));
+        });
+        maisJunto.classList.add('sel-junto');
+        cartoes.push(maisJunto);
+      }
       // Alternativo: qualquer componente ou assembly, exceto o próprio produto, os preferenciais desta BOM
       // e os alternativos já postos; a quantidade inicial segue a do preferencial se a unidade existir.
       const maisAlt = seletor('Selecionar alternativo…', candidatos(new Set([produto.id, ...prefs, ...alts.map(t => t.material_id)])), id => {
@@ -4264,13 +4308,13 @@ window.Vendas = (() => {
       const precisa = new Map();
       consumosDaLinhaVenda({ nos: trab, extras: extrasValidos() }, mult0, porId).forEach(c => precisa.set(c.material_id, r6((precisa.get(c.material_id) || 0) + c.quantidade)));
       const linhas = [];
-      const descer = (lista, mult, prefixo) => lista.forEach((no, k) => {
+      const descer = (nivel, mult, prefixo) => comJuntos(nivel).forEach((no, k, lista) => {
         const ultimo = k === lista.length - 1 && (prefixo.length > 0 || !ex.length), a = escolhido(no), t = totalNo(no.q, mult), pref = no.opcoes[0].artigo, u = no.opcoes[no.escolha].unidade_registo;
         const noUn = unidadesDe(a).includes(u) ? u : a.unidade;      // sem equivalência já não há conversão: mostra na base
         const sel = no.opcoes.length > 1 ? el('select', { 'aria-label': `Trocar ${pref.nome}`, onchange: e => { escolher(no, Number(e.target.value), bom, porId); erro.textContent = ''; desenhar(); } },
           no.opcoes.map((o, i) => {
-            const ou = unidadesDe(o.artigo).includes(o.unidade_registo) ? o.unidade_registo : o.artigo.unidade;
-            return el('option', { value: i, selected: i === no.escolha }, i === 0 ? `${o.artigo.nome} (preferencial)` : `Alt. ${o.artigo.nome} (${fq(deBase(o.qBom, ou, o.artigo), ou)})`);
+            const comQtd = x => { const ou = unidadesDe(x.artigo).includes(x.unidade_registo) ? x.unidade_registo : x.artigo.unidade; return `${x.artigo.nome} (${fq(deBase(x.qBom, ou, x.artigo), ou)})`; };
+            return el('option', { value: i, selected: i === no.escolha }, i === 0 ? `${o.artigo.nome} (preferencial)` : `Alt. ${[o, ...(o.juntos || [])].map(comQtd).join(' + ')}`);
           })) : '';
         const mostrado = fmt(deBase(t, noUn, a), 0, 3);
         const inQ = el('input', { value: mostrado, inputMode: 'decimal', disabled: !(mult > 0), 'aria-label': `Quantidade de ${a.nome}` });
@@ -4286,7 +4330,7 @@ window.Vendas = (() => {
           const disp = stockDisponivel(a.id, excluir), falta = t > 0 && (precisa.get(a.id) || 0) > disp;
           stockCel = el('td', { class: 'n' + (falta ? ' est-neg' : ''), title: falta ? `Necessário: ${fq(precisa.get(a.id), a.unidade)}` : '' }, fq(disp, a.unidade), falta ? ' · stock insuficiente' : '');
         }
-        const nome = [el('span', { class: 'nome' }, a.nome), no.escolha !== 0 && el('span', { class: 'troca' }, ` (em vez de ${pref.nome})`),
+        const nome = [el('span', { class: 'nome' }, a.nome), (no.escolha !== 0 || no.juntoDe) && el('span', { class: 'troca' }, ` (em vez de ${(no.juntoDe || pref).nome})`),
           no.semBom && info(`A subassembly «${a.nome}» não tem BOM.`)];
         linhas.push(el('tr', { class: 'det' + (a.tipo === 'assembly' ? ' sub' : '') + (t > 0 ? '' : ' zero') },
           celArv(prefixo, ultimo, el('span', { class: 'cod' }, a.codigo + ' '), ...nome), el('td', {}, sel),
@@ -4554,8 +4598,9 @@ window.Vendas = (() => {
       return [el('tr', {}, el('td', { title: nome }, nome), el('td', { class: 'n' }, fq(qr, un)), el('td', { class: 'n' }, fe(l.preco_registo ?? l.preco_bruto)),
           el('td', { class: 'n' }, fe(pl)), el('td', { class: 'n' }, fe(tot)), g && el('td', { class: 'n' }, ok && !lu ? fe(custo) : '—'), g && el('td', { class: 'n' }, ok && !lu ? fmp(tot - custo, tot) : '—')),
         l.descricao && el('tr', { class: 'det' }, el('td', { colspan: cab.length, title: l.descricao }, el('span', { class: 'cod' }, 'Descrição: '), l.descricao)),
-        ...(l.vs_venda_consumos || []).map(c => { const m = porId(c.material_id), t = `${c.origem}: ${fq(c.quantidade, m?.unidade || 'un')}`;
-          return el('tr', { class: 'det' }, el('td', { title: t, colspan: 4 }, el('span', { class: 'cod' }, '└ saiu do stock: '), c.origem, ' — ', fq(c.quantidade, m?.unidade || 'un')),
+        a?.tipo === 'assembly' && !!l.vs_venda_consumos?.length && el('tr', { class: 'det bom-cab' }, el('td', { colspan: cab.length }, 'BOM')),
+        ...(l.vs_venda_consumos || []).map(c => { const m = porId(c.material_id), t = `${c.origem}: ${fq(c.quantidade, m?.unidade || 'un')}`, o = partesOrigem(c.origem || m?.nome || '');
+          return el('tr', { class: 'det' }, el('td', { title: t, colspan: 4 }, el('span', { class: 'cod' }, '└ '), o.nome, ' — ', fq(c.quantidade, m?.unidade || 'un'), o.nota && el('span', { class: 'troca' }, ` (${o.nota})`)),
             el('td'), g && el('td', { class: 'n' }, fe(c.quantidade * c.custo_unitario)), g && el('td')); })];
     });
     // rodapé = soma dos valores por linha já arredondados (como as linhas mostradas)
@@ -4757,7 +4802,8 @@ window.Vendas = (() => {
   }
   // As árvores da BOM das linhas trazem cópias dos artigos: voltam a apontar para os artigos carregados.
   function religarArtigos() {
-    const descer = nos => (nos || []).forEach(no => { (no.opcoes || []).forEach(o => { if (o.artigo) o.artigo = porId(o.artigo.id) || o.artigo; }); descer(no.filhos); });
+    const descer = nos => (nos || []).forEach(no => { (no.opcoes || []).flatMap(o => [o, ...(o.juntos || [])]).forEach(o => { if (o.artigo) o.artigo = porId(o.artigo.id) || o.artigo; });
+      if (no.juntoDe) no.juntoDe = porId(no.juntoDe.id) || no.juntoDe; descer(no.filhos); descer(no.juntos); });
     carrinho.forEach(l => descer(l.nos));
   }
 
