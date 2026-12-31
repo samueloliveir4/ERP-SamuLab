@@ -41,7 +41,7 @@
   --cab-destaque: #6fcf97; --cab-destaque-texto: #04140b; --cartao-nome: #6fcf97;
   --faixa-3: #ffffff; --faixa-contorno: transparent;
   --grafico-custo: #7e7e7e; --grafico-margem: #2f7a55; --grafico-linha: #ffffff; --grafico-grelha: #262626; --grafico-fat: #e6e6e6;
-  --grafico-rotulo-fundo: rgba(0, 0, 0, .75); --pref-contorno: rgba(255, 255, 255, .25);
+  --grafico-rotulo-fundo: rgba(0, 0, 0, .75);
   --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 /* Modo claro (mockup aceite): neutros com um ligeiro tom verde; destaque do cabeçalho a verde escuro; faixa com o branco
@@ -57,7 +57,7 @@
   --grafico-rotulo-fundo: rgba(246, 247, 245, .85);
 }
 /* Superfícies a verde escuro: no modo claro, o texto lá dentro continua claro. */
-:root[data-tema="claro"] :is(.item.pref, .ok, .tabela tr.em-correcao td, .tabela tr.em-acerto td, .faixa-corr, .seg button[aria-pressed="true"]) {
+:root[data-tema="claro"] :is(.ok, .tabela tr.em-correcao td, .tabela tr.em-acerto td, .faixa-corr, .seg button[aria-pressed="true"]) {
   --on-dark: #ffffff; --body: #dfe7e2; --body-strong: #eef3f0; --muted: #b9c7bf; --foco: #ffffff;
   --surface-card: #2b4a3c; --surface-soft: #254236; --hairline: #4d6a5c;      /* campos dentro do verde ficam escuros, com texto branco */
 }
@@ -223,21 +223,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
 .equiv input { width: 100%; }
 .equiv span { white-space: nowrap; }
 
-/* BOM: cada linha é um grupo «Componente N»; preferencial preenchido a verde escuro; alternativos indentados.
-   Uma linha por artigo, colunas fixas à direita (tudo alinhado), nome encurta com «…». */
 .bom { display: grid; gap: 10px; border-top: 1px solid var(--hairline); padding-top: 16px; }
-.linha { padding: 6px 8px 8px; border: 1px solid var(--hairline); background: var(--surface-soft); max-width: 760px; }
-.grupo { font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 4px; }
-.itens { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
-.itens > * { min-width: 0; }
-.item.alt, .itens > .escolha { margin-left: 24px; }
-.item.junto, .itens > .escolha.sel-junto { margin-left: 48px; }
-.item.conjunto .nome { white-space: normal; overflow-wrap: anywhere; }      /* «X + Y»: vê-se inteiro */
-.item .mais { grid-area: visto; text-align: center; color: var(--muted); }
 /* Escolha de artigo com procura: escreve-se no campo e a lista por baixo vai filtrando. */
 .escolha { position: relative; min-width: 0; }
 .escolha input { width: 100%; }
-.itens > .escolha input { height: 28px; font-size: 13px; padding: 0 8px; }
 .filtros > .escolha { flex: 0 1 360px; }
 /* Filtros e totais dos históricos (Vendas e Entradas). */
 .filtros.hist { gap: 12px 16px; align-items: end; }
@@ -248,28 +237,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
 .hist-lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .resumo-hist { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 14px; color: var(--muted); }
 .resumo-hist b { color: var(--on-dark); }
-.itens > .escolha input::placeholder, .filtros > .escolha input::placeholder { color: var(--on-dark); opacity: 1; }
+.filtros > .escolha input::placeholder { color: var(--on-dark); opacity: 1; }
 .escolha input:focus::placeholder { color: var(--muted); }
 .escolha ul { position: absolute; z-index: 5; top: calc(100% + 2px); left: 0; right: 0; max-height: 264px; overflow-y: auto; margin: 0; padding: 0; list-style: none;
   border: 1px solid var(--foco); background: var(--surface-card); font-size: 13px; }
 .escolha li { padding: 7px 8px; color: var(--on-dark); overflow-wrap: anywhere; cursor: pointer; }
 .escolha li[aria-selected="true"] { background: var(--verde-escuro); }
 .escolha li.vazio { color: var(--muted); cursor: default; }
-.item { display: grid; grid-template-columns: 18px minmax(0, 1fr) 170px 64px 52px; grid-template-areas: "visto nome acoes qtd un" ". extra extra extra extra";
-  column-gap: 8px; row-gap: 2px; align-items: center; border: 1px solid var(--hairline); border-left-width: 3px; padding: 3px 6px; color: var(--body-strong); font-size: 14px; }
-.item.pref { border-color: var(--verde-escuro); background: var(--verde-escuro); }
-.item .visto { grid-area: visto; width: 15px; height: 15px; cursor: pointer; }
-.item .visto:disabled { cursor: not-allowed; }
-.item .nome { grid-area: nome; color: var(--on-dark); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.item .qtdIn { grid-area: qtd; width: 100%; height: 28px; padding: 0 8px; font-size: 13px; }
-.item .un { grid-area: un; width: 100%; height: 28px; padding: 0 6px; font-size: 13px; }
-.unbox { display: flex; align-items: center; border: 1px solid var(--hairline); background: var(--surface-soft); color: var(--muted); cursor: default; user-select: none; }
-.item.pref .qtdIn, .item.pref .unbox { border-color: var(--pref-contorno); }
-.item .acoes { grid-area: acoes; display: flex; gap: 12px; align-items: center; white-space: nowrap; min-width: 0; }
-.item .extra { grid-area: extra; }
-.tag-pref { font-size: 12px; font-weight: 700; color: var(--branco); }
-.tag-alt { font-size: 12px; color: var(--muted); }
-.desc-tag { font-size: 11px; color: var(--muted); }
 .seta { border: 0; background: transparent; color: var(--on-dark); cursor: pointer; padding: 0 6px 0 0; font-size: 12px; }
 .arvore { margin: 2px 0 0 14px; padding-left: 12px; border-left: 1px solid var(--hairline); font-size: 12px; color: var(--body); display: grid; gap: 2px; }
 .arvore .alt { color: var(--muted); }
@@ -541,10 +515,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
   .filtros.hist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filtros.hist .campo { width: auto; } .filtros.hist .lnk { justify-self: start; }
   .filtros.hist :is(.campo.largo, .check) { width: auto; grid-column: 1 / -1; }
-  .item { grid-template-columns: 18px minmax(0, 1fr) 64px 52px; grid-template-areas: "visto nome nome nome" ". acoes qtd un" ". extra extra extra"; }
-  .item .tag-alt { display: none; }      /* sem espaço: o botão («Tirar alternativo», «Tirar artigo») já o diz */
-  .item.alt, .itens > .escolha { margin-left: 12px; }
-  .item.junto, .itens > .escolha.sel-junto { margin-left: 24px; }
   #tHist :is(col, th, td):nth-child(3) { display: none; }      /* contacto: está no detalhe da venda; assim o artigo vê-se logo */
   .campos.reparacao, .campos-linha, .campos.lote { grid-template-columns: minmax(0, 1fr); }
   .dlg { padding: 16px; }
@@ -558,6 +528,126 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
   .info:not(.dlg-def .info):is(:hover, :focus, :focus-visible)::after { display: block; opacity: 1; position: fixed !important; inset: auto 16px 16px 16px !important;
     transform: none !important; width: auto; max-width: none !important; }
 }
+/* ---------- Artigos e BOM › Orçamentos (como a maquete aceite docs/mockups/orcamentos.html) ---------- */
+:root { --sugestao: #969696; --o1: #6fcf97; --o2: #2f7a55; --o3: #a9b8b0; --o4: #f4b400; --o5: #7fa8c9; --o6: #7e7e7e; }
+:root[data-tema="claro"] { --sugestao: #636d68; --o1: #1e3d2f; --o2: #4f9a74; --o3: #8f9893; --o4: #c98a00; --o5: #4a7a9d; --o6: #b5bcb8; }
+#oVistas button { width: auto; padding: 0 20px; }
+#ecraOrcamentos { padding: 24px 0 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+#ecraOrcamentos[hidden] { display: none; }
+.orc h3 { margin: 0; color: var(--on-dark); font-size: 18px; font-weight: 700; }
+.orc h3.tit { font-size: 22px; }
+.orc p { margin: 0; }
+.orc input:not([type="checkbox"]) { width: 100%; }
+.orc input::placeholder { color: var(--sugestao); opacity: 1; }
+.orc .rot { font-size: 13px; font-weight: 700; color: var(--on-dark); display: flex; align-items: center; }
+.orc .linhaflex { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.orc .entre { justify-content: space-between; }
+.orc .lnk { justify-self: start; min-height: 24px; }
+.orc .lnk:disabled { cursor: not-allowed; }
+.orc .info::after { display: none; left: -8px; transform: none; max-width: 280px; white-space: pre-line; opacity: 1; }
+.orc .info:is(:hover, :focus-visible)::after { display: block; }
+.orc .com-un { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.orc .com-un input { text-align: right; font-variant-numeric: tabular-nums; }
+.orc .grelha3 { align-items: start; }
+.orc .tag { display: inline-block; padding: 0 8px; border: 1px solid var(--hairline); font-size: 12px; font-weight: 700; line-height: 22px; white-space: nowrap; color: var(--body-strong); }
+.orc .tag.aplicado { background: var(--verde-escuro); border-color: var(--verde-escuro); color: var(--branco); }
+.orc .tag.rever { border-color: var(--warning); color: var(--aviso-texto); }
+.orc .procura { flex: 0 1 320px; min-width: 0; }
+.orc .dados { border: 1px solid var(--hairline); background: var(--surface-soft); min-width: 0; }
+.orc .dados summary { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; padding: 12px 16px; cursor: pointer; font-size: 13px; list-style: none; }
+.orc .dados summary::-webkit-details-marker { display: none; }
+.orc .dados summary::before { content: '▸'; color: var(--on-dark); }
+.orc .dados[open] summary::before { content: '▾'; }
+.orc .dados summary b { color: var(--on-dark); font-size: 15px; }
+.orc .dados > div { padding: 4px 16px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.orc .pagina { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; align-items: start; }
+.orc .passos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.orc .passo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.orc .cabp { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--hairline); }
+.orc .cabp b { color: var(--on-dark); font-variant-numeric: tabular-nums; }
+.orc .detalhe { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 13px; }
+.orc .detalhe b { color: var(--on-dark); font-weight: 400; }
+.orc .mat { border: 1px solid var(--hairline); border-left: 3px solid var(--verde-escuro); background: var(--surface-soft); padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.orc .topo { display: grid; grid-template-columns: minmax(0, 1fr) 180px 90px; gap: 12px; align-items: center; }
+.orc .nome { color: var(--on-dark); font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
+.orc .alts .nome { font-size: 14px; font-weight: 400; }
+.orc .custo { text-align: right; color: var(--on-dark); font-weight: 700; font-variant-numeric: tabular-nums; }
+.orc .custo small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; white-space: nowrap; }
+.orc .ident { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; color: var(--muted); }
+.orc .ident em { font-style: normal; font-weight: 700; color: var(--cab-destaque); }
+.orc .qun { display: grid; grid-template-columns: minmax(0, 1fr) 62px; gap: 4px; align-items: center; font-size: 13px; color: var(--muted); }
+.orc .qun > input { text-align: right; }
+.orc .qun .escolha input { padding: 0 8px; }
+.orc .qun > span { padding-left: 8px; }
+.orc .qun .erro { grid-column: 1 / -1; }
+.orc .meta { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; }
+.orc .meta .check { color: var(--body); }
+.orc .meta > .escolha { flex: 1 1 260px; }
+.orc .falta { color: var(--negativo); }
+.orc .refs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.orc .ref { display: grid; gap: 2px; align-content: start; min-height: 70px; padding: 8px; border: 1px solid var(--hairline); background: var(--surface-card); color: var(--body); text-align: left; font-size: 12px; cursor: pointer; min-width: 0; }
+.orc .ref b { font-size: 14px; color: var(--on-dark); font-variant-numeric: tabular-nums; }
+.orc .ref small { font-size: 11px; color: var(--muted); }
+.orc .ref button { padding: 0; border: 0; background: none; color: inherit; text-align: left; font-size: 12px; cursor: pointer; }
+.orc .ref:hover:not(:disabled) { border-color: var(--foco); }
+.orc .ref:disabled { cursor: default; }
+.orc .ref:disabled b { color: var(--muted); }
+.orc .ref[aria-pressed="true"] { background: var(--verde-escuro); border-color: var(--verde-escuro); color: #dfe7e2; }
+.orc .ref[aria-pressed="true"] :is(b, small) { color: var(--branco); }
+.orc .ref.sugestao { border: 1px dashed var(--sugestao); }
+.orc .ref.sugestao b { color: var(--sugestao); }
+.orc .ref input { height: 28px; padding: 0 6px; font-size: 13px; }
+.orc .alts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-left: 20px; }
+.orc .alt { padding: 8px 10px; border: 1px solid var(--hairline); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; font-size: 13px; }
+.orc .alt.comp { border-color: var(--warning); }
+.orc .junto { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-left: 12px; border-left: 1px solid var(--hairline); }
+.orc .resumo { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 216px); border: 1px solid var(--hairline); background: var(--surface-soft); padding: 16px; display: grid; gap: 12px; }
+.orc .barra { display: flex; height: 10px; }
+.orc .barra i { display: block; }
+.orc .parc { display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; font-size: 13px; }
+.orc .parc i { width: 10px; height: 10px; }
+.orc .parc b { color: var(--on-dark); font-weight: 400; font-variant-numeric: tabular-nums; }
+.orc .total { display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--hairline); color: var(--on-dark); font-weight: 700; font-size: 17px; }
+.orc .total .sugestao { color: var(--sugestao); }
+.orc .preco { border: 1px solid var(--verde-escuro); padding: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+.orc .preco .grande { font-size: 30px; line-height: 40px; font-weight: 700; color: var(--on-dark); font-variant-numeric: tabular-nums; }
+.orc .inteiro { grid-column: 1 / -1; }
+.orc .parcela { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 14px; font-variant-numeric: tabular-nums; }
+.orc .parcela b { color: var(--on-dark); font-size: 17px; }
+.kpis { display: flex; flex-wrap: wrap; gap: 8px 32px; font-size: 13px; }
+.kpis b { display: block; font-size: 17px; color: var(--on-dark); }
+.kpis b.mau { color: var(--negativo); }
+.kpis b.rever { color: var(--aviso-texto); }
+.orc .outro { display: grid; grid-template-columns: minmax(0, 1fr) 140px auto; gap: 12px; align-items: center; }
+.orc .temas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.orc .tema { border: 1px solid var(--hairline); border-top: 3px solid var(--verde-claro); background: var(--surface-soft); padding: 16px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.orc .tema.sugere { border-top: 3px dashed var(--sugestao); }
+.orc .tema header { display: flex; align-items: center; gap: 10px; }
+.orc .tema svg { width: 24px; height: 24px; color: var(--cab-destaque); }
+.orc .tema .res { padding-top: 10px; border-top: 1px solid var(--hairline); display: flex; justify-content: space-between; font-size: 13px; }
+.orc .tema .res b { color: var(--on-dark); }
+.dlg.orc[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.dlg.orc :is(.erro, .acoes-form, h3) { margin: 0; }
+.dlg.orc .escolha ul { position: static; margin-top: 2px; }
+.orc .dif { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 4px 12px; font-size: 14px; color: var(--body-strong); font-variant-numeric: tabular-nums; }
+.orc .dif > span { overflow-wrap: anywhere; }
+.orc .dif .novo { color: var(--on-dark); font-weight: 700; }
+/* BOM na ficha do artigo: só para consulta. */
+.bomv { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; max-width: 760px; }
+.bomv > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; border: 1px solid var(--hairline); border-left: 3px solid var(--verde-escuro); color: var(--on-dark); font-size: 14px; }
+.bomv > div > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.bomv > div > span:last-child { white-space: nowrap; }
+.bomv > .a { margin-left: 24px; border-left: 1px solid var(--hairline); color: var(--body); font-size: 13px; }
+.bomv > .arvore { display: grid; padding: 0 0 0 12px; border-width: 0 0 0 1px; margin-left: 14px; font-size: 12px; color: var(--body); }
+@media (max-width: 1100px) { .orc .pagina { grid-template-columns: minmax(0, 1fr); } .orc .resumo { position: static; } .orc .temas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .orc .temas > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (max-width: 600px) {
+  .orc .refs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .orc .temas, .orc .preco { grid-template-columns: minmax(0, 1fr); }
+  .orc .topo { grid-template-columns: minmax(0, 1fr) 90px; } .orc .topo .qun { grid-row: 2; grid-column: 1 / -1; } .orc .alts { margin-left: 8px; }
+  .orc .outro { grid-template-columns: minmax(0, 1fr) 110px; }
+  .orc .dif { grid-template-columns: auto auto minmax(0, 1fr); } .orc .dif > span:nth-child(4n+1) { grid-column: 1 / -1; }
+  #oVistas { width: 100%; } #oVistas button { flex: 1; padding: 0 8px; }
+}
+
 </style>
 </head>
 <body>
@@ -590,6 +680,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
   <div class="cab">
     <div><div class="faixa" aria-hidden="true"></div><h2 id="titulo"></h2><nav class="subtabs" id="subtabs" aria-label="Subseparadores" hidden></nav></div>
     <button class="btn" id="btnNovo" type="button" hidden>+ Novo artigo</button>
+    <div class="seg" id="oVistas" role="group" aria-label="Vista dos orçamentos" hidden></div>
     <div class="p-seletor" id="pSeletor" hidden></div>
   </div>
   <p class="porFazer" id="porFazer">Este ecrã ainda não existe. Por agora mostra só o título e o menu.</p>
@@ -613,6 +704,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
     </aside>
     <div class="ficha" id="aFicha"></div>
   </section>
+  <section class="orc" id="ecraOrcamentos" hidden></section>
   <section class="entradas" id="ecraEntradas" hidden></section>
   <section class="stock" id="ecraStock" hidden></section>
   <section class="vendas" id="ecraVendas" hidden></section>
@@ -640,7 +732,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
 //   conta: atual() → {id, email, nome}|null; token(forcar?) (lança SESSAO, ou REDE sem ligação; forcar: renova já); entrar(); sair();
 //          opcional falhaEntrar() → null | {motivo, estado} (o regresso do login falhou; ver criarContaDropbox).
 // Erros com .code: 'REDE', 'SESSAO', 'CONFLITO', 'FICHEIRO'. O armazém nunca apaga nada na nuvem.
-// Ficheiros: artigos, bom_linhas, bom_alternativas, lotes_usados, definicoes (sem ano); as tabelas de ANUAIS
+// Ficheiros: artigos, bom_linhas, bom_alternativas, lotes_usados, definicoes, custos_base, orcamentos (sem ano); as tabelas de ANUAIS
 // partem-se pelo ano do criado_em (tabela-AAAA.json); linhas e consumos ficam no ano da sua venda.
 // Um ficheiro cujo conteúdo não é uma lista está danificado: não entra nos registos e nunca é regravado.
 function criarArmazem({ nuvem, local, conta, agora = () => new Date() }) {
@@ -652,7 +744,7 @@ function criarArmazem({ nuvem, local, conta, agora = () => new Date() }) {
   // 'vendas-2026.json' → {tabela: 'vendas', ano: '2026'}; 'artigos.json' → {tabela: 'artigos', ano: null}.
   const partes = nome => { const m = /^(.+?)(?:-(\d{4}))?\.json$/.exec(nome) || []; return { tabela: m[1], ano: m[2] || null }; };
   // Só estes nomes são da app; o resto da pasta (ex.: cópias de conflito do Dropbox 'vendas-2026 (conflicted copy).json') ignora-se.
-  const CONHECIDO = new RegExp('^(?:(?:artigos|bom_linhas|bom_alternativas|lotes_usados|definicoes)|(?:' + ANUAIS.join('|') + ')-\\d{4})\\.json$');
+  const CONHECIDO = new RegExp('^(?:(?:artigos|bom_linhas|bom_alternativas|lotes_usados|definicoes|custos_base|orcamentos)|(?:' + ANUAIS.join('|') + ')-\\d{4})\\.json$');
 
   let contaId = null;
   let ficheiros = {};        // nome → {dados, eTag}, em memória
@@ -710,12 +802,19 @@ function criarArmazem({ nuvem, local, conta, agora = () => new Date() }) {
   // No máximo uma listagem a cada 15 s (a não ser com forcar); só descarrega os ficheiros cujo eTag mudou.
   // Ficheiros que deixaram de estar na nuvem saem da memória (não se apagam em lado nenhum).
   // Devolve true se algum ficheiro em memória mudou (descarregado ou saído).
+  let emCurso = null;
   async function sincronizar({ forcar = false } = {}) {
     if (!contaId) return false; // sem conta não há pasta para sincronizar
     if (soLocal && !forcar) return false; // dentro de aoCarregarLocal (abrir): lê-se a cópia local
+    if (emCurso && !forcar) return emCurso;      // leituras em paralelo esperam pela mesma listagem
     const t = agora().getTime();
     if (!forcar && ultimaListagem !== null && t - ultimaListagem < INTERVALO_MS) return false;
     ultimaListagem = t;
+    const p = listarEDescarregar();
+    if (!forcar) emCurso = p.finally(() => { emCurso = null; });
+    return emCurso && !forcar ? emCurso : p;
+  }
+  async function listarEDescarregar() {
     let mudou = false;
     try {
       const lista = (await nuvem.listar()).filter(i => CONHECIDO.test(i.nome));
@@ -815,9 +914,10 @@ function criarArmazem({ nuvem, local, conta, agora = () => new Date() }) {
 
   // Plano de uma reposição, sobre o que está em memória (quem chama sincroniza antes): `novos` (nome → lista) substitui;
   // `manter` (os danificados quando a cópia foi feita) não se toca; os outros ficheiros da app que estão na nuvem e não
-  // vêm na cópia ficam vazios. Devolve { substituir: { nome: n.º de registos }, esvaziar: [nomes], manter: [nomes] }.
+  // vêm na cópia ficam vazios, menos os de Orçamentos (NAO_ESVAZIAR), que se mantêm: as cópias antigas não os trazem. Devolve { substituir: { nome: n.º de registos }, esvaziar: [nomes], manter: [nomes] }.
+  const NAO_ESVAZIAR = ['custos_base.json', 'orcamentos.json'];
   function planoReposicao(novos, manter = []) {
-    const fica = new Set(manter);
+    const fica = new Set([...manter, ...NAO_ESVAZIAR.filter(n => ficheiros[n] && !(n in novos))]);
     return {
       substituir: Object.fromEntries(Object.keys(novos).sort().map(n => [n, novos[n].length])),
       esvaziar: Object.keys(ficheiros).filter(n => CONHECIDO.test(n) && !(n in novos) && !fica.has(n)).sort(),
@@ -905,6 +1005,21 @@ const DEFINICOES_POR_DEFEITO = Object.freeze({
   inicial_gestor: 'Painel', inicial_vendedor: 'Vendas', inicial_entradas: 'Entradas',
   aviso_copia_dias: 30, // Tarefa 10 (não existia na base): dias até ao aviso da cópia de segurança; 0 = sem aviso
 });
+
+/** Custos Base dos orçamentos: valores de origem. Gerais (impressora, eletricidade, mão de obra) e sugestões (referência, taxa, margens). */
+const CUSTOS_BASE_ORIGEM = Object.freeze({
+  custo_aquisicao: 427.08, vida_util_h: 2500, consumiveis_pct: 10, preco_kwh: 0.2, potencia_w: 150, valor_hora: 5,
+  ref_preco: 'm12', taxa_sucesso: 100, margem_materiais: 33.3, margem_impressao: 33.3, margem_mao_obra: 33.3,
+});
+// Números a sério (não texto): nulo passa.
+const _num = (v, a, b = Infinity) => _nulo(v) ? null : typeof v === 'number' && v >= a && v <= b;
+const _min = v => _nulo(v) ? null : Number.isInteger(v) && v >= 0;      // minutos inteiros
+const _REFS = ['ultima', 'm3', 'm6', 'm12', 'cara'];
+// Material de um orçamento (linha, alternativo ou artigo de um conjunto).
+const _materialOrc = m => !!m && typeof m === 'object' && !_nulo(m.material_id) && _num(m.quantidade, 0) === true && m.quantidade > 0
+  && (_nulo(m.ref) || m.ref === 'manual' || _REFS.includes(m.ref)) && _num(m.preco_manual, 0) !== false;
+const _linhaOrc = l => _materialOrc(l) && !_nulo(l.id) && Array.isArray(l.alternativos)
+  && l.alternativos.every(t => !!t && !_nulo(t.id) && Array.isArray(t.artigos) && t.artigos.length > 0 && t.artigos.every(_materialOrc));
 
 // Por tabela: defeitos (valores ou funções de `agora`), obrigatorios (not null; verificados depois dos defeitos),
 // unicos (índices únicos; `onde` = filtro parcial) e checks (estado final após a 0017).
@@ -1044,6 +1159,38 @@ const REGRAS = {
       _chk('vs_definicoes_janela', r => _nulo(r.dias_bloco) || _nulo(r.n_blocos) ? null : Number(r.dias_bloco) * Number(r.n_blocos) <= 365),
     ],
   },
+  custos_base: {
+    defeitos: { unica: true, ...CUSTOS_BASE_ORIGEM },
+    obrigatorios: ['id', 'criado_em', 'unica', ...Object.keys(CUSTOS_BASE_ORIGEM)],
+    unicos: [_unico('vs_custos_base_pkey', ['id']), _unico('vs_custos_base_unica_key', ['unica'])],
+    checks: [
+      _chk('vs_custos_base_unica_check', r => r.unica === true),
+      ...['custo_aquisicao', 'preco_kwh', 'potencia_w', 'valor_hora'].map(k => _chk(`vs_custos_base_${k}_check`, r => _num(r[k], 0))),
+      _chk('vs_custos_base_vida_util_h_check', r => _num(r.vida_util_h, 1)),
+      _chk('vs_custos_base_consumiveis_pct_check', r => _num(r.consumiveis_pct, 0, 100)),
+      _chk('vs_custos_base_ref_preco_check', r => _em(r.ref_preco, _REFS)),
+      _chk('vs_custos_base_taxa_sucesso_check', r => _num(r.taxa_sucesso, 1, 100)),
+      ...['margem_materiais', 'margem_impressao', 'margem_mao_obra'].map(k => _chk(`vs_custos_base_${k}_check`, r => _num(r[k], 0, 95))),
+    ],
+  },
+  // Um por artigo (artigo_id único) ou sem artigo (nulo). materiais e outros são listas dentro do registo;
+  // campos nulos = sugestão de Custos Base. Guardam-se escolhas, nunca totais.
+  orcamentos: {
+    defeitos: { artigo_id: null, materiais: () => [], outros: () => [], impressao_min: null, preparacao_min: null, acabamento_min: null, montagem_min: null,
+      taxa_sucesso: null, margem_materiais: null, margem_impressao: null, margem_mao_obra: null, preco_final: null, arquivado: false,
+      alterado_em: agora => agora.toISOString(), aplicado_em: null, custo_aplicado: null, preco_aplicado: null, enviado_venda_em: null },
+    obrigatorios: ['id', 'criado_em', 'nome', 'materiais', 'outros', 'arquivado', 'alterado_em'],
+    unicos: [_unico('vs_orcamentos_pkey', ['id']), _unico('vs_orcamentos_artigo_unico', ['artigo_id'])],
+    checks: [
+      _chk('vs_orcamentos_nome_check', r => { const n = [..._btrim(r.nome)].length; return n >= 1 && n <= 200; }),
+      ...['impressao_min', 'preparacao_min', 'acabamento_min', 'montagem_min'].map(k => _chk(`vs_orcamentos_${k}_check`, r => _min(r[k]))),
+      _chk('vs_orcamentos_taxa_sucesso_check', r => _num(r.taxa_sucesso, 1, 100)),
+      ...['margem_materiais', 'margem_impressao', 'margem_mao_obra'].map(k => _chk(`vs_orcamentos_${k}_check`, r => _num(r[k], 0, 95))),
+      ...['preco_final', 'custo_aplicado', 'preco_aplicado'].map(k => _chk(`vs_orcamentos_${k}_check`, r => _num(r[k], 0))),
+      _chk('vs_orcamentos_materiais_check', r => Array.isArray(r.materiais) && r.materiais.every(_linhaOrc)),
+      _chk('vs_orcamentos_outros_check', r => Array.isArray(r.outros) && r.outros.every(o => !!o && !_nulo(o.id) && _num(o.valor, 0) === true)),
+    ],
+  },
 };
 
 // Códigos gerados: sequência = maior número existente + 1 (os malformados ignoram-se).
@@ -1118,7 +1265,7 @@ window.criarDB = ({ nuvem, local, conta: contaNuvem, agora = () => new Date(), p
   const erro = (code, msg) => Object.assign(new Error(msg || code), { code });
   const agoraISO = () => agora().toISOString();
   // Só se grava nos ficheiros da app (os mesmos nomes que o armazém conhece).
-  const NOME_VALIDO = /^(?:(?:artigos|bom_linhas|bom_alternativas|lotes_usados|definicoes)|(?:vendas|venda_linhas|venda_consumos|entradas|acertos|lote_reparacoes)-\d{4})\.json$/;
+  const NOME_VALIDO = /^(?:(?:artigos|bom_linhas|bom_alternativas|lotes_usados|definicoes|custos_base|orcamentos)|(?:vendas|venda_linhas|venda_consumos|entradas|acertos|lote_reparacoes)-\d{4})\.json$/;
   const SEM_MUDANCA = Symbol('sem mudança'); // a op não muda nada: não se grava
   const quandoSemSessao = [];
 
@@ -1126,6 +1273,8 @@ window.criarDB = ({ nuvem, local, conta: contaNuvem, agora = () => new Date(), p
   async function ler() {
     try { await armazem.sincronizar(); } catch { /* sem rede (ou outro erro, que fica em estado()): lê-se o que há */ }
   }
+  // Traz já o que há no Dropbox, sem esperar pelo intervalo entre listagens; sem rede fica a cópia local.
+  async function atualizar() { try { await armazem.sincronizar({ forcar: true }); } catch (e) { if (e?.code !== 'REDE') throw semSessao(e); } }
   const regs = tabela => armazem.registos(tabela);
   const num = v => (v === null || v === undefined ? null : Number(v));
   // Como um select de colunas: só estas colunas, e as que faltam vêm a null.
@@ -1290,6 +1439,97 @@ window.criarDB = ({ nuvem, local, conta: contaNuvem, agora = () => new Date(), p
     try {
       await atualizarAlternativa(alt.id, { material_id: outro.material_id, quantidade: outro.quantidade, quantidade_registo: outro.quantidade_registo, unidade_registo: outro.unidade_registo });
     } catch (e) { try { await atualizarAlternativa(outro.id, { ativo: true }); } catch { /* fica o erro da 2.ª */ } throw e; }
+  }
+
+  // ----- orçamentos e Custos Base -----
+  const CAMPOS_CB = colunas(Object.keys(CUSTOS_BASE_ORIGEM).join(','));
+  // Sem linha, ou com uma coluna em falta: o valor de origem.
+  async function lerCustosBase() {
+    await ler();
+    const l = CAMPOS_CB(regs('custos_base')[0] || {});
+    for (const k of Object.keys(l)) if (l[k] === null) l[k] = CUSTOS_BASE_ORIGEM[k];
+    return l;
+  }
+  // Cria a linha se faltar, na mesma operação (dois aparelhos não criam duas).
+  async function gravarCustosBase(campos) {
+    const id = crypto.randomUUID();
+    await escrever('custos_base.json', dados => {
+      const i = dados.findIndex(r => r && r.unica === true), c = { ...campos, alterado_em: agoraISO() };
+      const novo = i < 0 ? prepararInsercao('custos_base', { id, ...c }, dados, agora()) : { ...dados[i], ...c };
+      validarRegisto('custos_base', novo, dados);
+      if (i < 0) dados.push(novo); else dados[i] = novo;
+      return { dados, resultado: novo };
+    });
+    return lerCustosBase();
+  }
+  const CAMPOS_ORC = colunas('id,criado_em,nome,artigo_id,materiais,impressao_min,preparacao_min,acabamento_min,montagem_min,taxa_sucesso,margem_materiais,margem_impressao,margem_mao_obra,preco_final,outros,arquivado,alterado_em,aplicado_em,custo_aplicado,preco_aplicado,enviado_venda_em');
+  const orcamento = o => structuredClone({ ...CAMPOS_ORC(o), materiais: o.materiais || [], outros: o.outros || [], arquivado: !!o.arquivado });
+  const listarOrcamentos = async () => { await ler(); return ordenar(regs('orcamentos'), 'nome', 'id').map(orcamento); };
+  const criarOrcamento = async c => orcamento((await inserir('orcamentos', [c]))[0]);
+  // Muda um orçamento. `alterar(registo fresco)` é pura e dá os campos a mudar (ou null: nada); corre dentro da operação do
+  // ficheiro e repete-se num conflito, para nunca desfazer o que outro aparelho gravou. `tocar`: conta como alteração do dono.
+  async function mudarOrcamento(id, alterar, { tocar = true } = {}) {
+    let atual = null;
+    const l = await mudarOnde('orcamentos', 'orcamentos.json', o => o.id === id, o => {
+      atual = o;
+      const c = alterar(orcamento(o));
+      return c ? { ...c, ...(tocar ? { alterado_em: agoraISO() } : {}) } : null;
+    });
+    if (!l.length && !atual) throw erro('PGRST116', 'Registo não encontrado.');
+    return orcamento(l[0] || atual);
+  }
+  const gravarOrcamento = (id, campos, opcoes) => mudarOrcamento(id, () => campos, opcoes);
+  // O artigo está nalgum orçamento, como material (também alternativo) ou como o próprio artigo? Conta os arquivados.
+  async function emOrcamentos(artigoId) {
+    await ler();
+    const l = regs('orcamentos');
+    return { material: l.some(o => (o.materiais || []).some(m => m.material_id === artigoId || (m.alternativos || []).some(t => t.artigos.some(a => a.material_id === artigoId)))),
+      proprio: l.some(o => o.artigo_id === artigoId) };
+  }
+  // Põe a BOM do produto igual aos materiais de um orçamento: uma gravação por ficheiro (linhas, depois alternativos).
+  // O que não muda mantém o id e a posição; o que sai fica ativo: false. Repetir depois de uma falha a meio completa.
+  async function aplicarBom(produtoId, materiais) {
+    const lado = m => ({ material_id: m.material_id, quantidade: m.quantidade, quantidade_registo: m.quantidade_registo, unidade_registo: m.unidade_registo });
+    const t0 = agora().getTime();
+    // `alvo(dados)`: Map índice → registo novo, e novos registos; só grava se algo mudou. Valida no estado final.
+    const gravarMudancas = (tabela, op) => escrever(tabela + '.json', dados => {
+      const mudados = new Set(), resultado = op({
+        dados,
+        mudar(reg, campos) { if (Object.entries(campos).every(([k, v]) => (reg[k] ?? null) === (v ?? null))) return; Object.assign(reg, campos); mudados.add(reg); },
+        criar(campos) { const n = prepararInsercao(tabela, { ...campos, criado_em: new Date(t0 + mudados.size).toISOString() }, dados, agora()); dados.push(n); mudados.add(n); return n; },
+      });
+      for (const reg of mudados) validarRegisto(tabela, reg, dados);
+      if (!mudados.size) { semNada = resultado; throw SEM_MUDANCA; }
+      return { dados, resultado };
+    });
+    let semNada = null;
+    const r = await gravarMudancas('bom_linhas', ({ dados, mudar: m, criar }) => {
+      const livres = dados.filter(l => l && l.produto_id === produtoId && l.ativo === true), usar = teste => { const i = livres.findIndex(teste); return i < 0 ? null : livres.splice(i, 1)[0]; };
+      const alvo = materiais.map(x => usar(l => l.material_id === x.material_id));
+      // troca de preferencial: a linha cujo preferencial antigo é agora alternativo desta
+      materiais.forEach((x, i) => { if (!alvo[i]) alvo[i] = usar(l => x.alternativos.some(t => t.artigos[0].material_id === l.material_id)); });
+      livres.forEach(l => m(l, { ativo: false }));
+      return materiais.map((x, i) => { if (alvo[i]) { m(alvo[i], lado(x)); return alvo[i].id; } return criar({ produto_id: produtoId, ...lado(x) }).id; });
+    });
+    const ids = r === SEM_MUDANCA ? semNada : r;
+    const doProduto = new Set(regs('bom_linhas').filter(l => l.produto_id === produtoId).map(l => l.id));
+    await gravarMudancas('bom_alternativas', ({ dados, mudar: m, criar }) => {
+      const livres = new Set(dados.filter(a => a && a.ativo === true && doProduto.has(a.bom_linha_id)));
+      const usar = teste => { for (const a of livres) if (teste(a)) { livres.delete(a); return a; } return null; };
+      materiais.forEach((x, i) => {
+        const cabecas = x.alternativos.map(t => usar(a => a.bom_linha_id === ids[i] && !a.junto_de && a.material_id === t.artigos[0].material_id));
+        x.alternativos.forEach((t, j) => {
+          // o alternativo que passou a preferencial dá o lugar ao que era preferencial
+          let c = cabecas[j] || usar(a => a.bom_linha_id === ids[i] && !a.junto_de && a.material_id === x.material_id);
+          if (c) m(c, lado(t.artigos[0])); else c = criar({ bom_linha_id: ids[i], ...lado(t.artigos[0]) });
+          for (const y of t.artigos.slice(1)) {
+            const e = usar(a => a.junto_de === c.id && a.material_id === y.material_id);
+            if (e) m(e, lado(y)); else criar({ bom_linha_id: ids[i], junto_de: c.id, ...lado(y) });
+          }
+        });
+      });
+      for (const a of livres) m(a, { ativo: false });
+    });
   }
 
   // ----- entradas e stock -----
@@ -1592,8 +1832,9 @@ window.criarDB = ({ nuvem, local, conta: contaNuvem, agora = () => new Date(), p
   const aoPrecisarDeEntrar = fn => { quandoSemSessao.push(fn); };
 
   return { pronta, abrir, estado, conta, falhaEntrar, entrar, sair, aoPrecisarDeEntrar,
-           listarArtigos, criarArtigo, atualizarArtigo, bomAtiva, movimentosDe, criarLinha, atualizarLinha, criarAlternativa, atualizarAlternativa,
+           atualizar, listarArtigos, criarArtigo, atualizarArtigo, bomAtiva, movimentosDe, criarLinha, atualizarLinha, criarAlternativa, atualizarAlternativa,
            tornarPreferencial, tirarCabeca, recalcularBomDoMaterial,
+           lerCustosBase, gravarCustosBase, listarOrcamentos, criarOrcamento, mudarOrcamento, gravarOrcamento, emOrcamentos, aplicarBom,
            listarEntradas, criarEntrada, atualizarEntrada, anularEntrada, desanularEntrada, movimentosStock, entradasParaCusto,
            criarAcerto, anularAcerto, desanularAcerto,
            dadosPainel, primeiraData, vendedoresConhecidos, listarVendas, gravarVenda, anularVenda, desanularVenda,
@@ -1924,11 +2165,12 @@ const ECRAS = {
   vendedor: ['Vendas', 'Stock'],
   entradas: ['Entradas', 'Stock'],
 };
-// Subseparadores de cada área; Stock só os tem para o gestor (Acertos).
+// Subseparadores de cada área; Stock (Acertos) e Artigos e BOM (Orçamentos) só os têm para o gestor.
 function subsDe(ecra, perfil) {
   if (ecra === 'Vendas') return ['Nova venda', 'Histórico'];
   if (ecra === 'Entradas') return ['Nova entrada', 'Lotes de usados', 'Histórico'];
   if (ecra === 'Stock' && perfil === 'gestor') return ['Stock', 'Acertos'];
+  if (ecra === 'Artigos e BOM' && perfil === 'gestor') return ['Artigos', 'Orçamentos'];
   return undefined;
 }
 const INICIAL = { gestor: 'Painel', vendedor: 'Vendas', entradas: 'Entradas' };
@@ -1999,7 +2241,9 @@ function mostrarApp(ecra, sub) {
   if (!ECRAS[sessao.perfil].includes(ecra)) { ecra = inicialDe(sessao.perfil); sub = undefined; }
   const lista = subsDe(ecra, sessao.perfil);
   if (lista) { if (!lista.includes(sub)) sub = lista[0]; } else sub = null;
-  if (sessao.ecra === 'Vendas' && sessao.sub === 'Nova venda' && (ecra !== 'Vendas' || sub !== 'Nova venda') && !podeSairDaVenda()) return;
+  // O carrinho mantém-se em Artigos e BOM (não durante uma correção); para os outros ecrãs pede confirmação, também à saída de lá.
+  const comCarrinho = (sessao.ecra === 'Vendas' && sessao.sub === 'Nova venda') || sessao.ecra === 'Artigos e BOM';
+  if (comCarrinho && !(ecra === 'Vendas' && sub === 'Nova venda') && !(ecra === 'Artigos e BOM' && !window.Vendas?.emCorrecao()) && !podeSairDaVenda()) return;
   sessao.ecra = ecra; sessao.sub = sub; gravarSessao(sessao);
   $('ecraEntrar').hidden = true; $('ecraApp').hidden = false;
   $('quem').textContent = sessao.codigo; $('perfil').textContent = sessao.perfil;
@@ -2020,16 +2264,18 @@ function mostrarApp(ecra, sub) {
     subs.appendChild(b);
   }
   subs.hidden = !lista;
-  const artigos = ecra === 'Artigos e BOM';
+  const orcamentos = sub === 'Orçamentos', artigos = ecra === 'Artigos e BOM' && !orcamentos;
   const vendas = ecra === 'Vendas';
   const painel = ecra === 'Painel';
-  $('porFazer').hidden = artigos || ecra === 'Entradas' || ecra === 'Stock' || vendas || painel; $('ecraVendas').hidden = !vendas; $('ecraArtigos').hidden = !artigos; $('btnNovo').hidden = !artigos;
+  $('ecraOrcamentos').hidden = $('oVistas').hidden = !orcamentos;
+  $('porFazer').hidden = artigos || orcamentos || ecra === 'Entradas' || ecra === 'Stock' || vendas || painel; $('ecraVendas').hidden = !vendas; $('ecraArtigos').hidden = !artigos; $('btnNovo').hidden = !artigos;
   $('ecraEntradas').hidden = ecra !== 'Entradas'; $('ecraStock').hidden = ecra !== 'Stock';
   $('ecraPainel').hidden = !painel; $('pSeletor').hidden = !painel;
   // Devolve a promessa da abertura do ecrã (quem não precisa ignora-a; nunca rejeita).
   let abertura;
   if (painel && window.Painel?.abrir) abertura = Painel.abrir();
   if (artigos) abertura = Artigos.abrirEcra();
+  if (orcamentos) abertura = Orcamentos.abrir();
   if (ecra === 'Entradas' && window.Entradas?.abrir) abertura = Entradas.abrir(sub);
   if (ecra === 'Stock' && window.Stock?.abrir) abertura = Stock.abrir(sub);
   if (vendas && window.Vendas?.abrir) abertura = Vendas.abrir(sub);
@@ -2103,7 +2349,7 @@ async function entrarComEmail(email, repor = null) {
     return mostrarApp(repor.ecra, repor.sub);
   }
   if (antes && antes.codigo === codigo && antes.perfil === PERFIL_EMAIL) {
-    const l = subsDe(antes.ecra, PERFIL_EMAIL), antiga = l && !l.includes(antes.sub) && !(antes.ecra === 'Stock' && antes.sub == null);
+    const l = subsDe(antes.ecra, PERFIL_EMAIL), antiga = l && !l.includes(antes.sub) && !(['Stock', 'Artigos e BOM'].includes(antes.ecra) && antes.sub == null);
     return mostrarApp(antiga ? inicialDe(PERFIL_EMAIL) : antes.ecra, antiga ? undefined : antes.sub);
   }
   return mostrarApp(inicialDe(PERFIL_EMAIL));
@@ -2580,6 +2826,133 @@ const estadoDaVenda = v => v.anulada ? `anulada por ${v.anulada_por} em ${fdataT
   : v.desanulada_por && !(v.corrigida_por && new Date(v.corrigida_em) > new Date(v.desanulada_em)) ? `anulação desfeita por ${v.desanulada_por} em ${fdataTs(v.desanulada_em)}`
   : v.corrigida_por ? `corrigida por ${v.corrigida_por} em ${fdataTs(v.corrigida_em)}` : '';
 
+/* ---------- Orçamentos: funções puras ---------- */
+// Material = { material_id, unidade_base, quantidade (base), quantidade_registo, unidade_registo, ref, preco_manual, na_impressao };
+// Linha = Material + { id, alternativos: [{ id, artigos: Material[] }] }. ref nula = sugestão de Custos Base; na_impressao nula = kg.
+// ctx = { base, artigoDe, bom, entradas (sem anuladas), orcamentoDe(artigoId), hoje, trocas?: Map(linhaId → altId) }.
+const DESCONHECIDO = '(artigo desconhecido)';
+// Preços por unidade base: última compra e, nos últimos 12 meses, médias ponderadas de 3, 6 e 12 e a mais cara.
+function referenciasPreco(materialId, entradas, hojeISO) {
+  const doMat = entradas.filter(e => e.artigo_id === materialId && e.data <= hojeISO);
+  const u = doMat.reduce((m, e) => !m || e.data > m.data || (e.data === m.data && String(e.criado_em) > String(m.criado_em)) ? e : m, null);
+  const desde = n => { const ini = mesesAntes(hojeISO, n); return doMat.filter(e => e.data >= ini); };
+  const media = n => { const l = desde(n), q = l.reduce((t, e) => t + e.quantidade, 0); return q > 0 ? r6(l.reduce((t, e) => t + e.quantidade * e.preco_unitario, 0) / q) : null; };
+  const ano = desde(12);
+  return { ultima: u ? { preco: u.preco_unitario, data: u.data, antiga: u.data < mesesAntes(hojeISO, 12) } : null,
+    m3: media(3), m6: media(6), m12: media(12), cara: ano.length ? Math.max(...ano.map(e => e.preco_unitario)) : null };
+}
+// Preço a usar. Sem valor na referência pedida: a seguinte com valor em 3 → 6 → 12 meses → última (`desviada`).
+function precoEscolhido(m, refs, refSugerida) {
+  if (m.ref === 'manual' && m.preco_manual != null) return { preco: m.preco_manual, ref: 'manual', sugerida: false, desviada: false, semCusto: false };
+  const sugerida = !m.ref || m.ref === 'manual', pedida = sugerida ? refSugerida : m.ref;
+  const valor = k => k === 'ultima' ? refs.ultima?.preco ?? null : refs[k];
+  const ordem = ['m3', 'm6', 'm12', 'ultima'], i = ordem.indexOf(pedida);
+  const ref = [pedida, ...(i < 0 ? ['ultima'] : ordem.slice(i + 1))].find(k => valor(k) !== null) || null;
+  return { preco: ref ? valor(ref) : 0, ref, sugerida, desviada: ref !== pedida, semCusto: !ref };
+}
+// Quantidade atual: a escrita manda (a equivalência pode ter mudado); se a unidade escrita já não existe, a base guardada.
+// null: a unidade base do artigo mudou desde então (a quantidade guardada já não tem sentido).
+function quantidadeAtual(m, a) {
+  if (m.unidade_base && m.unidade_base !== a.unidade) return null;
+  if (m.unidade_registo && m.quantidade_registo != null && unidadesDe(a).includes(m.unidade_registo))
+    return { quantidade: r6(paraBase(m.quantidade_registo, m.unidade_registo, a)), quantidade_registo: m.quantidade_registo, unidade_registo: m.unidade_registo };
+  const q = arredondarRegisto(m.quantidade, a.unidade);
+  return { quantidade: q, quantidade_registo: q, unidade_registo: a.unidade };
+}
+const naImpressao = (m, a) => m.na_impressao ?? a.unidade === 'kg';
+// Materiais que contam numa linha: o preferencial ou, com troca temporária, os artigos do alternativo.
+const materiaisDaLinha = (l, trocas) => { const t = trocas && l.alternativos.find(x => x.id === trocas.get(l.id)); return t ? t.artigos : [l]; };
+// BOM verdadeira de uma subassembly, com as escolhas de preço e a taxa do orçamento dela (sem orçamento, ou arquivado: as de Custos Base).
+function materiaisDaSub(id, ctx) {
+  const sub = ctx.orcamentoDe(id), orc = sub && !sub.arquivado ? sub : null;
+  const escolhas = new Map(orc ? orc.materiais.flatMap(l => [l, ...l.alternativos.flatMap(x => x.artigos)]).reverse().map(x => [x.material_id, x]) : []);
+  return { orc, taxa: (orc?.taxa_sucesso ?? ctx.base.taxa_sucesso) / 100, linhas: materiaisDaBom(id, ctx.bom, ctx.artigoDe).map(l => { const e = escolhas.get(l.material_id);
+    return { ...l, ref: e?.ref ?? null, preco_manual: e?.preco_manual ?? null, na_impressao: e?.na_impressao ?? null }; }) };
+}
+// Um material com a sua quantidade. { custo (materiais), horas, minutos, outros, quantidade, gasto, preco, artigo }; uma subassembly
+// soma, por unidade, a sua BOM verdadeira com as escolhas, os tempos, a taxa e os outros custos do orçamento dela.
+function custoMaterialOrc(m, taxa, ctx, notas = { semPreco: new Set(), soMateriais: new Set(), semBom: new Set() }, caminho = new Set()) {
+  const a = ctx.artigoDe(m.material_id), nada = { custo: 0, horas: 0, minutos: 0, outros: 0, quantidade: 0, gasto: 0, preco: null, artigo: a || null };
+  const q = a ? quantidadeAtual(m, a) : null;
+  if (!q) { notas.semPreco.add(a ? a.nome : DESCONHECIDO); return nada; }
+  if (a.tipo === 'assembly') {
+    if (caminho.has(a.id)) return nada;
+    const { orc, taxa: t, linhas } = materiaisDaSub(a.id, ctx), dentro = new Set([...caminho, a.id]);
+    if (!orc) notas.soMateriais.add(a.nome);
+    if (!linhas.length) notas.semBom.add(a.nome);
+    const r = { custo: 0, horas: (orc?.impressao_min || 0) / 60 / t, minutos: minutosDe(orc), outros: outrosDe(orc) };
+    for (const l of linhas) {
+      const x = custoMaterialOrc(l, t, ctx, notas, dentro);
+      for (const k of Object.keys(r)) r[k] += x[k];
+    }
+    for (const k of Object.keys(r)) r[k] *= q.quantidade;
+    return { ...nada, ...r, quantidade: q.quantidade, gasto: q.quantidade };
+  }
+  const p = precoEscolhido(m, referenciasPreco(a.id, ctx.entradas, ctx.hoje), ctx.base.ref_preco), gasto = q.quantidade / (naImpressao(m, a) ? taxa : 1);
+  if (p.semCusto) notas.semPreco.add(a.nome);
+  return { ...nada, custo: gasto * p.preco, quantidade: q.quantidade, gasto, preco: p };
+}
+const minutosDe = o => o ? (o.preparacao_min || 0) + (o.acabamento_min || 0) + (o.montagem_min || 0) : 0;
+const outrosDe = o => o ? o.outros.reduce((s, x) => s + (x.valor || 0), 0) : 0;
+// Parcelas do custo de 1 unidade (spec Orçamentos, «Contas»), sem arredondar. linhas: Map linhaId → custo dos materiais da linha.
+function custosOrcamento(orc, ctx) {
+  const b = ctx.base, taxa = (orc.taxa_sucesso ?? b.taxa_sucesso) / 100, notas = { semPreco: new Set(), soMateriais: new Set(), semBom: new Set() };
+  const caminho = new Set(orc.artigo_id ? [orc.artigo_id] : []), linhas = new Map();
+  let materiais = 0, horas = (orc.impressao_min || 0) / 60 / taxa, minutos = minutosDe(orc), outros = outrosDe(orc);
+  for (const l of orc.materiais) {
+    let custo = 0;
+    for (const m of materiaisDaLinha(l, ctx.trocas)) { const x = custoMaterialOrc(m, taxa, ctx, notas, caminho); custo += x.custo; horas += x.horas; minutos += x.minutos; outros += x.outros; }
+    linhas.set(l.id, custo); materiais += custo;
+  }
+  const depreciacao = horas * b.custo_aquisicao / b.vida_util_h, consumiveis = depreciacao * b.consumiveis_pct / 100;
+  const eletricidade = horas * b.potencia_w / 1000 * b.preco_kwh, maoObra = minutos / 60 * b.valor_hora;
+  return { materiais, depreciacao, consumiveis, eletricidade, maoObra, outros, horas, minutos, total: materiais + depreciacao + consumiveis + eletricidade + maoObra + outros,
+    incompleto: notas.semPreco.size > 0, semPreco: [...notas.semPreco], soMateriais: [...notas.soMateriais], semBom: [...notas.semBom], linhas };
+}
+const impressaoEOutros = c => c.depreciacao + c.consumiveis + c.eletricidade + c.outros;
+const comMargem = (custo, pct) => custo / (1 - pct / 100);
+const margensDe = (orc, base) => ({ materiais: orc.margem_materiais ?? base.margem_materiais, impressao: orc.margem_impressao ?? base.margem_impressao, maoObra: orc.margem_mao_obra ?? base.margem_mao_obra });
+const precoSugerido = (c, m) => r2(comMargem(c.materiais, m.materiais) + comMargem(impressaoEOutros(c), m.impressao) + comMargem(c.maoObra, m.maoObra));
+const markup = pct => pct / (100 - pct) * 100;
+const margemPct = (preco, custo) => preco > 0 ? (preco - custo) / preco * 100 : null;
+// Componentes gastos por 1 unidade, sem falhas, somados por material (subassemblies pelos seus preferenciais).
+function consumosOrcamento(orc, ctx) {
+  const s = new Map(), soma = (id, q) => s.set(id, r6((s.get(id) || 0) + q));
+  for (const l of orc.materiais) for (const m of materiaisDaLinha(l, ctx.trocas)) {
+    const a = ctx.artigoDe(m.material_id), q = a && quantidadeAtual(m, a);
+    if (!q) continue;
+    if (a.tipo === 'assembly') for (const [id, n] of porUnidade(a.id, ctx.bom, ctx.artigoDe).qtds) soma(id, n * q.quantidade);
+    else soma(a.id, q.quantidade);
+  }
+  return [...s].map(([material_id, quantidade]) => ({ material_id, quantidade }));
+}
+// Custo como o da venda e do Painel: só componentes, com o custo unitário deles.
+const custoComponentes = (orc, ctx) => consumosOrcamento(orc, ctx).reduce((s, x) => s + x.quantidade * custoUnitario(x.material_id, ctx.hoje, ctx.entradas).custo, 0);
+function materiaisDaBom(produtoId, bom, artigoDe) {
+  const mat = r => { const un = artigoDe(r.material_id)?.unidade || 'un', escrita = r.unidade_registo && r.quantidade_registo != null;
+    return { material_id: r.material_id, unidade_base: un, quantidade: r.quantidade, quantidade_registo: escrita ? r.quantidade_registo : r.quantidade, unidade_registo: escrita ? r.unidade_registo : un,
+      ref: null, preco_manual: null, na_impressao: null }; };
+  return linhasDe(bom, produtoId).map(l => ({ id: l.id, ...mat(l), alternativos: altsDe(bom, l.id).map(t => ({ id: t.id, artigos: [t, ...juntosDe(bom, t.id)].map(mat) })) }));
+}
+// Os materiais do orçamento são os da BOM do artigo? (quantidades na base; a ordem não conta)
+function bomIgual(orc, bom, artigoDe) {
+  const um = m => { const a = artigoDe(m.material_id), q = a && quantidadeAtual(m, a); return q ? `${m.material_id}:${r6(q.quantidade)}` : null; };
+  const chave = ms => { const l = ms.map(x => [um(x), ...x.alternativos.map(t => t.artigos.map(um)).map(t => t.includes(null) ? null : t.sort().join('+')).sort()]); return l.flat().includes(null) ? null : JSON.stringify(l.map(x => x.join('|')).sort()); };
+  const k = chave(orc.materiais);
+  return k !== null && k === chave(materiaisDaBom(orc.artigo_id, bom, artigoDe));
+}
+function estadoOrcamento(orc, { total, limitePct, bomIgual: igual = true, artigoExiste = true }) {
+  if (!orc.artigo_id || !artigoExiste) return 'semArtigo';
+  if (!orc.aplicado_em || orc.alterado_em > orc.aplicado_em || !igual) return 'porAplicar';
+  const antes = orc.custo_aplicado || 0, variacao = antes > 0 ? Math.abs(total - antes) / antes * 100 : total > 0 ? Infinity : 0;
+  return r6(variacao) >= limitePct ? 'rever' : 'aplicado';
+}
+function lerTempo(texto) {
+  const t = String(texto).trim(), m = /^(\d{1,4}):([0-5]\d)$/.exec(t);
+  return !t ? { ok: true, valor: null, erro: '' } : m ? { ok: true, valor: Number(m[1]) * 60 + Number(m[2]), erro: '' } : { ok: false, valor: null, erro: 'Escrever em h:min (ex.: 3:30).' };
+}
+const mostrarTempo = min => min == null ? '' : `${Math.floor(min / 60)}:${dois(min % 60)}`;
+
 /* ---------- painel: cálculos (funções puras) ---------- */
 /** @typedef {{ data: string, artigo_id: string, quantidade: number, preco_liquido: number, custo_unitario: number, custo?: number }} LinhaP  linha que conta (quantidade e preços na base); custo = Σ quantidade × custo_unitario dos consumos da linha, sem arredondar */
 /** @typedef {{ data: string, material_id: string, quantidade: number, custo_unitario: number }} ConsumoP */
@@ -2787,35 +3160,135 @@ function abaixoDoMinimo(artigos, stock, minimos) {
     .sort((x, y) => (y.stock < 0) - (x.stock < 0) || (y.minimo - y.stock) - (x.minimo - x.stock));
 }
 
-/* ---------- Artigos e BOM ---------- */
-const Artigos = (() => {
-  const TIPOS = ['componente', 'assembly', 'consumivel', 'ferramenta'];
-  const UNIDADES = UNIDADES_TODAS;
-  const NAO_GRAVOU = 'Não foi possível guardar. Tentar novamente.';
-  const NAO_CARREGOU = 'Não foi possível carregar. Tentar novamente.';
-  const REPETIDO = 'Já existe um artigo com este nome.';
-  const SEM_BOM = 'Sem BOM: na venda, nenhum componente desta assembly será descontado do stock.';
-  let artigos = [], selId = null, novo = false, movimentos = false, bom = { linhas: [], alternativas: [] };
-  let erroGeral = '', erroBom = '';
-  const abertos = new Set();
-  let pendentes = 0; const filas = new Map();
-
-  const porId = id => artigos.find(a => a.id === id);
-  const chaveNome = n => n.trim().toLowerCase();
-  const emBom = id => bom.linhas.some(l => l.material_id === id) || bom.alternativas.some(a => a.material_id === id);
-  const temBom = id => linhasDe(bom, id).length > 0;
-
-  function estado() { const e = $('aEstado'); if (e) e.textContent = pendentes ? 'A guardar…' : 'Guardado'; }
-  // Corre as gravações de cada campo por ordem, e mostra «A guardar…» / «Guardado».
+/* ---------- partilhado pela ficha do artigo e pelos Orçamentos ---------- */
+const NAO_GUARDOU = 'Não foi possível guardar. Tentar novamente.';
+const NOME_REPETIDO = 'Já existe um artigo com este nome.';
+const SEM_BOM = 'Sem BOM: na venda, nenhum componente desta assembly será descontado do stock.';
+const chaveNome = n => n.trim().toLowerCase();
+// Gravações por campo: cada `chave` tem a sua fila; o ecrã mostra «A guardar…» / «Guardado» em #idEstado e o erro em #idErro.
+function criarGravador(idEstado, idErro) {
+  let pendentes = 0, erro = '';
+  const filas = new Map(), texto = () => pendentes ? 'A guardar…' : 'Guardado';
+  const estado = () => { const e = $(idEstado); if (e) e.textContent = texto(); };
+  const mostrarErro = t => { erro = t; const e = $(idErro); if (e) e.textContent = t; };
   function gravarCampo(chave, fn) {
     pendentes++; estado();
-    const p = (filas.get(chave) || Promise.resolve()).then(fn)
-      .then(r => { erroGeral = ''; const e = $('aErroGeral'); if (e) e.textContent = ''; return r; })
-      .finally(() => { pendentes--; estado(); });
+    const p = (filas.get(chave) || Promise.resolve()).then(fn).then(r => { mostrarErro(''); return r; }).finally(() => { pendentes--; estado(); });
     filas.set(chave, p.catch(() => {}));
     return p;
   }
-  function falhou(msg = NAO_GRAVOU) { erroGeral = msg; const e = $('aErroGeral'); if (e) e.textContent = msg; }
+  const falhou = (msg = NAO_GUARDOU) => mostrarErro(msg);
+  // Liga um campo de texto: valida ao sair (ou Enter), grava se mudou, volta ao valor guardado se falhar.
+  // Devolve por(v): o valor mudou por outra via (não toca num campo a ser escrito nem a meio de uma gravação).
+  function ligar(input, erroEl, inicial, { mostrar, validar, gravar, chave }) {
+    let guardado = inicial, aGravar = 0; input.value = mostrar(guardado);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } });
+    input.addEventListener('blur', () => {
+      erroEl.textContent = '';
+      if (input.value === mostrar(guardado)) return;
+      const r = validar(input.value);
+      if (!r.ok) { erroEl.textContent = r.erro; input.value = mostrar(guardado); return; }
+      if (r.valor === guardado) { input.value = mostrar(guardado); return; }
+      const anterior = guardado; guardado = r.valor; input.value = mostrar(r.valor); aGravar++;
+      gravarCampo(chave, () => gravar(r.valor)).then(() => { aGravar--; }, e => {
+        aGravar--; guardado = anterior; input.value = mostrar(anterior);
+        if (e && e.code === '23505') erroEl.textContent = NOME_REPETIDO; else falhou(msgErroGravar(e, NAO_GUARDOU));
+      });
+    });
+    input.sujo = () => input.value !== mostrar(guardado);      // escrito e por gravar
+    return v => { if (aGravar || document.activeElement === input || input.value !== mostrar(guardado)) return; guardado = v; input.value = mostrar(v); };
+  }
+  return { gravarCampo, falhou, ligar, texto, erro: () => erro, limparErro: () => mostrarErro(''), esperar: () => Promise.all(filas.values()) };
+}
+function rotuloForm(texto, para, dica) {
+  return el('div', { class: 'label-linha' }, el('label', { class: 'label', for: para }, texto), dica && (dica.nodeType ? dica : info(dica)));
+}
+function campoForm(texto, para, controlo, dica, ...extra) { return el('div', { class: 'campo' }, rotuloForm(texto, para, dica), controlo, ...extra); }
+
+// Interior de uma assembly, só leitura, por níveis; para (e avisa) se encontrar um ciclo.
+// extra(linha, produtoId) = texto a mais em cada linha (o custo, nos Orçamentos).
+function arvoreLeitura(id, bom, artigoDe, caminho = new Set([id]), extra = null) {
+  const ls = linhasDe(bom, id);
+  if (!ls.length) return el('div', { class: 'arvore' }, el('span', { class: 'aviso-linha' }, SEM_BOM));
+  return el('div', { class: 'arvore' }, ls.map(l => {
+    const m = artigoDe(l.material_id) || { nome: '?', unidade: 'un' };
+    const alts = altsDe(bom, l.id).map(t => textoAlternativo(t, bom, artigoDe)).join(' · ');
+    const sub = m.tipo !== 'assembly' ? null : caminho.has(m.id) ? el('div', { class: 'aviso-linha' }, `Ciclo na BOM de «${m.nome}».`) : arvoreLeitura(m.id, bom, artigoDe, new Set([...caminho, m.id]), extra);
+    return el('div', {}, `${m.nome} — ${qtdDaBom(l, m)}${extra ? ' · ' + extra(l, id) : ''}`, alts ? el('span', { class: 'alt' }, `   alt.: ${alts}`) : null, sub);
+  }));
+}
+// «0,265 kg» na unidade escrita (ou na base) de uma linha ou alternativo da BOM.
+const qtdDaBom = (r, a) => { const u = r.unidade_registo || a?.unidade || 'un'; return `${fmt(r.quantidade_registo ?? r.quantidade, 0, 3)} ${u}`; };
+const textoAlternativo = (t, bom, artigoDe) => [t, ...juntosDe(bom, t.id)].map(r => { const a = artigoDe(r.material_id); return `${a ? a.nome : '?'} ${qtdDaBom(r, a)}`; }).join(' + ');
+
+// Campos comuns de um artigo (ficha e «Dados do Artigo» do orçamento). `p` = prefixo dos ids; emOrc = DB.emOrcamentos(a.id);
+// aoMudar(coluna) corre depois de gravar. Devolve { linha1, linha2, equivalencias }.
+function camposArtigo(a, { p, artigos, bom, movimentos, emOrc, G, aoMudar }) {
+  const emBom = bom.linhas.some(l => l.material_id === a.id) || bom.alternativas.some(x => x.material_id === a.id), temBom = linhasDe(bom, a.id).length > 0;
+  const gravar = campos => DB.atualizarArtigo(a.id, campos).then(n => { Object.assign(a, n); });
+  const mudar = (coluna, campos, desfazer) => G.gravarCampo('artigo:' + a.id, () => gravar(campos)).then(() => aoMudar(coluna), e => { desfazer(); G.falhou(msgErroGravar(e, NAO_GUARDOU)); });
+
+  const nome = el('input', { id: p + 'Nome', autocomplete: 'off' }), nomeErro = el('div', { class: 'erro' });
+  G.ligar(nome, nomeErro, a.nome, { chave: 'artigo:' + a.id, mostrar: v => v,
+    validar: t => {
+      const v = t.trim();
+      if (!v) return { ok: false, erro: 'O nome é obrigatório.' };
+      return artigos.some(o => o.id !== a.id && chaveNome(o.nome) === chaveNome(v)) ? { ok: false, erro: NOME_REPETIDO } : { ok: true, valor: v };
+    },
+    gravar: async v => { await gravar({ nome: v }); aoMudar('nome'); } });
+
+  // Tipos permitidos; os outros não aparecem e o «i» diz porquê.
+  const notas = new Set(), nao = (t, porque) => { notas.add(`Não é possível mudar${t ? ' para ' + t : ''}: ${porque}.`); return false; };
+  const tipos = Object.keys(NOME_TIPO).filter(t => t === a.tipo
+    || (movimentos ? nao('', 'o artigo já tem movimentos') : emOrc.proprio ? nao('', 'a assembly tem orçamento')
+      : t === 'componente' && a.tipo === 'assembly' && temBom ? nao(NOME_TIPO[t], 'a assembly tem BOM')
+      : soEntradas(t) && (emBom || temBom) ? nao(NOME_TIPO[t], 'o artigo está numa BOM')
+      : soEntradas(t) && emOrc.material ? nao(NOME_TIPO[t], 'o artigo está num orçamento') : true));
+  // Consumível e ferramenta nunca estão à venda; mudar a unidade base limpa as equivalências (deixam de fazer sentido).
+  const tipo = escolhaLista({ id: p + 'Tipo', rotulo: 'Tipo', valor: a.tipo, fixa: tipos.length < 2, opcoes: tipos.map(t => [t, NOME_TIPO[t]]),
+    ok: v => mudar('tipo', { tipo: v, ...(soEntradas(v) ? { a_venda: false } : {}), ...(v !== 'assembly' && a.personalizada ? { personalizada: false } : {}) }, () => tipo.por(a.tipo)) });
+  const travaUn = movimentos ? 'o artigo já tem movimentos' : emBom ? 'o artigo está numa BOM' : emOrc.material ? 'o artigo está num orçamento' : '';
+  const unidade = escolhaLista({ id: p + 'Unidade', rotulo: 'Unidade base', valor: a.unidade, fixa: !!travaUn, opcoes: UNIDADES_TODAS.map(u => [u, u]),
+    ok: v => mudar('unidade', { unidade: v, equiv_un: null, equiv_kg: null, equiv_m: null }, () => unidade.por(a.unidade)) });
+  const linha1 = [campoForm('Nome', p + 'Nome', nome, null, nomeErro), campoForm('Tipo', p + 'Tipo', tipo, [...notas].join(' ')),
+    campoForm('Unidade base', p + 'Unidade', unidade, travaUn && `Não é possível mudar: ${travaUn}.`)];
+
+  const caixa = (id, coluna, ligada, valor, texto, dica) => {
+    const c = el('input', { type: 'checkbox', id: p + id, checked: ligada });
+    c.addEventListener('change', () => { const v = c.checked; mudar(coluna, { [coluna]: valor(v) }, () => { c.checked = !v; }); });
+    return el('div', { class: 'caixa' }, c, el('label', { for: p + id }, texto), info(dica));
+  };
+  const linha2 = [
+    !soEntradas(a.tipo) && caixa('Venda', 'a_venda', a.a_venda, v => v, 'Disponível para venda', 'Aparece no ecrã de vendas e mostra o preço sugerido.'),
+    a.tipo === 'assembly' && caixa('Pers', 'personalizada', !!a.personalizada, v => v, 'Peça personalizada', 'Na venda, a descrição é obrigatória e a BOM pode ficar vazia; os componentes acrescentam-se como extras.'),
+    caixa('Desc', 'ativo', !a.ativo, v => !v, 'Descontinuado', 'Escondido das listas; continua com stock e utilizável.')].filter(Boolean);
+
+  // Equivalências: quanto vale 1 unidade base em cada uma das outras unidades (vazio = não se usa).
+  const outras = UNIDADES_TODAS.filter(u => u !== a.unidade);
+  const equivs = outras.map(u => {
+    const inp = el('input', { id: p + 'Equiv_' + u, inputMode: 'decimal', autocomplete: 'off', 'aria-label': `1 ${a.unidade} em ${u}` }), er = el('div', { class: 'erro' });
+    G.ligar(inp, er, a['equiv_' + u], { chave: 'artigo:' + a.id, mostrar: v => v === null ? '' : virgula(String(v)), validar: validarEquivalencia,
+      gravar: async v => {
+        await gravar({ ['equiv_' + u]: v });
+        // A equivalência já ficou gravada: se o recálculo da BOM falhar, avisa sem desfazer o campo.
+        let falha = null;
+        try { await DB.recalcularBomDoMaterial(a); } catch (e) { falha = e; }
+        await aoMudar('equiv');
+        if (falha) setTimeout(() => G.falhou(msgErroGravar(falha, NAO_GUARDOU)));
+      } });
+    return el('div', { class: 'campo' }, el('div', { class: 'equiv' }, el('span', {}, `1 ${a.unidade} =`), inp, el('span', {}, u)), er);
+  });
+  const equivalencias = el('div', { class: 'campo' }, rotuloForm('Equivalências', p + 'Equiv_' + outras[0], 'Quanto vale 1 unidade base em cada outra unidade. Vazio = não se usa.'), el('div', { class: 'grelha3' }, equivs));
+  return { linha1, linha2, equivalencias };
+}
+
+/* ---------- Artigos e BOM ---------- */
+const Artigos = (() => {
+  const NAO_CARREGOU = 'Não foi possível carregar. Tentar novamente.';
+  let artigos = [], selId = null, novo = false, movimentos = false, bom = { linhas: [], alternativas: [] };
+  let emOrc = { material: false, proprio: false }, orcamento = null;      // orcamento = Orcamentos.resumoDoArtigo do artigo aberto
+  const G = criarGravador('aEstado', 'aErroGeral');
+  const porId = id => artigos.find(a => a.id === id);
 
   async function abrirEcra() {
     $('aFicha').replaceChildren(el('p', { class: 'vazio' }, 'A carregar…'));
@@ -2850,50 +3323,14 @@ const Artigos = (() => {
   }
 
   async function abrir(id) {
-    novo = false; selId = id; erroGeral = ''; erroBom = '';
+    novo = false; selId = id; G.limparErro();
     desenharLista();
-    try { [movimentos, bom] = await Promise.all([DB.movimentosDe(id), DB.bomAtiva()]); }
-    catch { erroGeral = NAO_CARREGOU; }
+    let falha = false, lido = null;
+    try { lido = await Promise.all([DB.movimentosDe(id), DB.bomAtiva(), DB.emOrcamentos(id), porId(id)?.tipo === 'assembly' ? Orcamentos.resumoDoArtigo(id) : null]); } catch { falha = true; }
+    if (selId !== id || novo) return;      // entretanto abriu-se outro
+    if (lido) [movimentos, bom, emOrc, orcamento] = lido;
     desenharFicha();
-  }
-  async function recarregarBom() {
-    try { bom = await DB.bomAtiva(); } catch { falhou(NAO_CARREGOU); }
-    desenharFicha();
-  }
-
-  function rotulo(texto, para, dica) {
-    return el('div', { class: 'label-linha' }, el('label', { class: 'label', for: para }, texto), dica && info(dica));
-  }
-  function campo(texto, para, controlo, dica, ...extra) { return el('div', { class: 'campo' }, rotulo(texto, para, dica), controlo, ...extra); }
-
-  // Liga um campo de texto: valida ao sair (ou Enter), grava se mudou, volta ao valor guardado se falhar.
-  function ligar(input, erroEl, inicial, { mostrar, validar, gravar, chave }) {
-    let guardado = inicial; input.value = mostrar(guardado);
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } });
-    input.addEventListener('blur', () => {
-      erroEl.textContent = '';
-      const r = validar(input.value);
-      if (!r.ok) { erroEl.textContent = r.erro; input.value = mostrar(guardado); return; }
-      if (r.valor === guardado) { input.value = mostrar(guardado); return; }
-      const anterior = guardado; guardado = r.valor; input.value = mostrar(r.valor);
-      gravarCampo(chave, () => gravar(r.valor)).catch(e => {
-        guardado = anterior; input.value = mostrar(anterior);
-        if (e && e.code === '23505') erroEl.textContent = REPETIDO; else falhou(msgErroGravar(e, NAO_GRAVOU));
-      });
-    });
-  }
-
-  // Opções do tipo com as que não são permitidas desativadas, e a explicação para o «i».
-  function opcoesDeTipo(a) {
-    const notas = new Set();
-    const op = TIPOS.map(t => {
-      if (t === a.tipo) return { t, ok: true };
-      if (movimentos) { notas.add('Não é possível mudar: o artigo já tem movimentos.'); return { t, ok: false }; }
-      if (t === 'componente' && a.tipo === 'assembly' && temBom(a.id)) { notas.add('Não é possível mudar para Componente: a assembly tem BOM.'); return { t, ok: false }; }
-      if (soEntradas(t) && (emBom(a.id) || temBom(a.id))) { notas.add(`Não é possível mudar para ${NOME_TIPO[t]}: o artigo está numa BOM.`); return { t, ok: false }; }
-      return { t, ok: true };
-    });
-    return { op, nota: [...notas].join(' ') };
+    if (falha) G.falhou(NAO_CARREGOU);
   }
 
   function desenharFicha() {
@@ -2902,111 +3339,45 @@ const Artigos = (() => {
     const a = porId(selId);
     if (!a) return f.replaceChildren(el('p', { class: 'vazio' }, 'Selecionar um artigo da lista ou criar um novo.'));
 
-    const nomeIn = el('input', { id: 'fNome', autocomplete: 'off' }), nomeErro = el('div', { class: 'erro' });
-    ligar(nomeIn, nomeErro, a.nome, {
-      chave: 'nome:' + a.id, mostrar: v => v,
-      validar: t => {
-        const v = t.trim();
-        if (!v) return { ok: false, erro: 'O nome é obrigatório.' };
-        if (artigos.some(o => o.id !== a.id && chaveNome(o.nome) === chaveNome(v))) return { ok: false, erro: REPETIDO };
-        return { ok: true, valor: v };
-      },
-      gravar: async v => { Object.assign(a, await DB.atualizarArtigo(a.id, { nome: v })); desenharLista(); if (selId === a.id && $('aNome')) $('aNome').textContent = a.nome; },
-    });
-
-    const { op, nota } = opcoesDeTipo(a);
-    const tipoSel = el('select', { id: 'fTipo' }, op.map(o => el('option', { value: o.t, selected: o.t === a.tipo, disabled: !o.ok }, NOME_TIPO[o.t])));
-    const travaUn = movimentos || emBom(a.id);
-    const unSel = el('select', { id: 'fUnidade', disabled: travaUn }, UNIDADES.map(u => el('option', { value: u, selected: u === a.unidade }, u)));
-    // Consumível e ferramenta nunca estão à venda; mudar a unidade base limpa as equivalências (deixam de fazer sentido).
-    const camposDe = (coluna, valor) => coluna === 'tipo'
-      ? { tipo: valor, ...(soEntradas(valor) ? { a_venda: false } : {}), ...(valor !== 'assembly' && a.personalizada ? { personalizada: false } : {}) }
-      : { unidade: valor, equiv_un: null, equiv_kg: null, equiv_m: null };
-    const mudarSel = (sel, coluna) => sel.addEventListener('change', () => {
-      const anterior = a[coluna], valor = sel.value;
-      gravarCampo('tipo-unidade:' + a.id, async () => { Object.assign(a, await DB.atualizarArtigo(a.id, camposDe(coluna, valor))); })
-        .then(() => { desenharLista(); desenharFicha(); })
-        .catch(e => { sel.value = anterior; falhou(msgErroGravar(e, NAO_GRAVOU)); });
-    });
-    mudarSel(tipoSel, 'tipo'); mudarSel(unSel, 'unidade');
-
-    // Linha 1: Nome | Tipo | Unidade base.
-    const linha1 = [campo('Nome', 'fNome', nomeIn, null, nomeErro), campo('Tipo', 'fTipo', tipoSel, nota),
-      campo('Unidade base', 'fUnidade', unSel, travaUn && (movimentos ? 'Não é possível mudar: o artigo já tem movimentos.' : 'Não é possível mudar: o artigo está numa BOM.'))];
-
-    // Linha 2: caixas de seleção (sem moldura), cada uma com a largura de uma coluna.
-    const linha2 = [];
-    if (!soEntradas(a.tipo)) {
-      const venda = el('input', { type: 'checkbox', id: 'fVenda', checked: a.a_venda });
-      venda.addEventListener('change', () => {
-        const valor = venda.checked;
-        gravarCampo('tipo-unidade:' + a.id, async () => { Object.assign(a, await DB.atualizarArtigo(a.id, { a_venda: valor })); })
-          .then(() => desenharFicha()).catch(e => { venda.checked = !valor; falhou(msgErroGravar(e, NAO_GRAVOU)); });
-      });
-      linha2.push(el('div', { class: 'caixa' }, venda, el('label', { for: 'fVenda' }, 'Disponível para venda'), info('Aparece no ecrã de vendas e mostra o preço sugerido.')));
-    }
-    if (a.tipo === 'assembly') {
-      const pers = el('input', { type: 'checkbox', id: 'fPers', checked: !!a.personalizada });
-      pers.addEventListener('change', () => {
-        const valor = pers.checked;
-        gravarCampo('tipo-unidade:' + a.id, async () => { Object.assign(a, await DB.atualizarArtigo(a.id, { personalizada: valor })); })
-          .then(() => desenharFicha()).catch(e => { pers.checked = !valor; falhou(msgErroGravar(e, NAO_GRAVOU)); });
-      });
-      linha2.push(el('div', { class: 'caixa' }, pers, el('label', { for: 'fPers' }, 'Peça personalizada'), info('Na venda, a descrição é obrigatória e a BOM pode ficar vazia; os componentes acrescentam-se como extras.')));
-    }
-    const desc = el('input', { type: 'checkbox', id: 'fDesc', checked: !a.ativo });
-    desc.addEventListener('change', () => {
-      const ativo = !desc.checked;
-      gravarCampo('ativo:' + a.id, async () => { Object.assign(a, await DB.atualizarArtigo(a.id, { ativo })); })
-        .then(() => desenharLista()).catch(e => { desc.checked = !desc.checked; falhou(msgErroGravar(e, NAO_GRAVOU)); });
-    });
-    linha2.push(el('div', { class: 'caixa' }, desc, el('label', { for: 'fDesc' }, 'Descontinuado'), info('Escondido das listas; continua com stock e utilizável.')));
+    const aproxEl = el('div', { class: 'nota', id: 'fAprox' });
+    const aprox = () => {
+      aproxEl.textContent = a.preco_sugerido === null ? '' : UNIDADES_TODAS.filter(u => u !== a.unidade && a['equiv_' + u] > 0)
+        .map(u => `≈ ${virgula((a.preco_sugerido / a['equiv_' + u]).toFixed(2))} €/${u}`).join('   ');
+    };
+    // Linha 1: Nome | Tipo | Unidade base; linha 2: caixas de seleção.
+    const { linha1, linha2, equivalencias } = camposArtigo(a, { p: 'f', artigos, bom, movimentos, emOrc, G, aoMudar: coluna => {
+      if (coluna === 'equiv') return aprox();
+      desenharLista();
+      if (selId !== a.id || novo) return;
+      if (coluna === 'nome') { if ($('aNome')) $('aNome').textContent = a.nome; } else if (coluna !== 'ativo') desenharFicha();
+    } });
 
     // Linha 3: preço sugerido (se à venda). O stock mínimo é calculado pela app (decisão 0005).
     const linha3 = [];
-    const aproxEl = el('div', { class: 'nota', id: 'fAprox' });
-    const aprox = () => {
-      aproxEl.textContent = a.preco_sugerido === null ? '' : UNIDADES.filter(u => u !== a.unidade && a['equiv_' + u] > 0)
-        .map(u => `≈ ${virgula((a.preco_sugerido / a['equiv_' + u]).toFixed(2))} €/${u}`).join('   ');
-    };
     if (!soEntradas(a.tipo) && a.a_venda) {
       const p = el('input', { id: 'fPreco', inputMode: 'decimal', autocomplete: 'off' }), pe = el('div', { class: 'erro' });
-      ligar(p, pe, a.preco_sugerido, { chave: 'preco:' + a.id, mostrar: v => v === null ? '' : virgula(v.toFixed(2)),
-        validar: t => validarValor(t, 2), gravar: async v => { Object.assign(a, await DB.atualizarArtigo(a.id, { preco_sugerido: v })); aprox(); } });
-      aprox();
-      linha3.push(campo(`Preço sugerido (€/${a.unidade})`, 'fPreco', p, null, pe, aproxEl));
-    }
-
-    // Equivalências: quanto vale 1 unidade base em cada uma das outras unidades (vazio = não se usa).
-    const equivs = UNIDADES.filter(u => u !== a.unidade).map(u => {
-      const inp = el('input', { id: 'fEquiv_' + u, inputMode: 'decimal', autocomplete: 'off', 'aria-label': `1 ${a.unidade} em ${u}` });
-      const er = el('div', { class: 'erro' });
-      ligar(inp, er, a['equiv_' + u], { chave: 'equiv:' + a.id + ':' + u, mostrar: v => v === null ? '' : virgula(String(v)),
-        validar: validarEquivalencia,
-        gravar: async v => {
-          Object.assign(a, await DB.atualizarArtigo(a.id, { ['equiv_' + u]: v }));
-          aprox();
-          // A equivalência já ficou gravada: se o recálculo da BOM falhar, avisa sem desfazer o campo.
-          try { await DB.recalcularBomDoMaterial(a); } catch (e) { falhou(msgErroGravar(e, NAO_GRAVOU)); }
+      G.ligar(p, pe, a.preco_sugerido, { chave: 'artigo:' + a.id, mostrar: v => v === null ? '' : virgula(v.toFixed(2)),
+        validar: t => validarValor(t, 2), gravar: async v => {
+          Object.assign(a, await DB.atualizarArtigo(a.id, { preco_sugerido: v })); aprox();
+          if (orcamento) { orcamento = await Orcamentos.resumoDoArtigo(a.id); if (selId === a.id) $('aOrcamento')?.replaceWith(resumoOrcamento()); }
         } });
-      return el('div', { class: 'campo' }, el('div', { class: 'equiv' }, el('span', {}, `1 ${a.unidade} =`), inp, el('span', {}, u)), er);
-    });
+      aprox();
+      linha3.push(campoForm(`Preço sugerido (€/${a.unidade})`, 'fPreco', p, null, pe, aproxEl));
+    }
     const primeiraDaLinha = arr => { if (arr[0]) arr[0].style.gridColumn = '1'; return arr; };
 
     f.replaceChildren(...[
       el('div', { class: 'ficha-cab' }, el('h3', { id: 'aTitulo' }, el('span', { class: 'cod' }, a.codigo + '  '), el('span', { id: 'aNome' }, a.nome)),
-        el('span', { class: 'estado', id: 'aEstado', 'aria-live': 'polite' }, pendentes ? 'A guardar…' : 'Guardado')),
-      el('div', { class: 'erro', id: 'aErroGeral', role: 'alert' }, erroGeral),
-      el('div', { class: 'grelha3' }, linha1, primeiraDaLinha(linha2), primeiraDaLinha(linha3)),
-      el('div', { class: 'campo' }, rotulo('Equivalências', 'fEquiv_' + UNIDADES.find(u => u !== a.unidade), 'Quanto vale 1 unidade base em cada outra unidade. Vazio = não se usa.'),
-        el('div', { class: 'grelha3' }, equivs)),
+        el('span', { class: 'estado', id: 'aEstado', 'aria-live': 'polite' }, G.texto())),
+      el('div', { class: 'erro', id: 'aErroGeral', role: 'alert' }, G.erro()),
+      el('div', { class: 'grelha3' }, linha1, primeiraDaLinha(linha2), primeiraDaLinha(linha3)), equivalencias,
       a.tipo === 'assembly' && seccaoBom(a)].filter(Boolean));
   }
 
   function fichaNova() {
     const nome = el('input', { id: 'nNome', autocomplete: 'off' });
-    const tipo = el('select', { id: 'nTipo' }, el('option', { value: '' }, 'Selecionar…'), TIPOS.map(t => el('option', { value: t }, NOME_TIPO[t])));
-    const un = el('select', { id: 'nUnidade' }, UNIDADES.map(u => el('option', { value: u, selected: u === 'un' }, u)));
+    const tipo = el('select', { id: 'nTipo' }, el('option', { value: '' }, 'Selecionar…'), Object.keys(NOME_TIPO).map(t => el('option', { value: t }, NOME_TIPO[t])));
+    const un = el('select', { id: 'nUnidade' }, UNIDADES_TODAS.map(u => el('option', { value: u, selected: u === 'un' }, u)));
     const erro = el('div', { class: 'erro', role: 'alert' });
     const criar = el('button', { class: 'btn', type: 'button' }, 'Criar');
     criar.onclick = async () => {
@@ -3014,177 +3385,44 @@ const Artigos = (() => {
       const n = nome.value.trim();
       if (!n) return void (erro.textContent = 'O nome é obrigatório.');
       if (!tipo.value) return void (erro.textContent = 'O tipo é obrigatório.');
-      if (artigos.some(o => chaveNome(o.nome) === chaveNome(n))) return void (erro.textContent = REPETIDO);
+      if (artigos.some(o => chaveNome(o.nome) === chaveNome(n))) return void (erro.textContent = NOME_REPETIDO);
       criar.disabled = true;
       try {
         const a = await DB.criarArtigo({ nome: n, tipo: tipo.value, unidade: un.value });
         artigos.push(a); await abrir(a.id);
-      } catch (e) { erro.textContent = e && e.code === '23505' ? REPETIDO : msgErroGravar(e, NAO_GRAVOU); criar.disabled = false; }
+      } catch (e) { erro.textContent = e && e.code === '23505' ? NOME_REPETIDO : msgErroGravar(e, NAO_GUARDOU); criar.disabled = false; }
     };
     nome.addEventListener('keydown', e => { if (e.key === 'Enter') criar.click(); });
     setTimeout(() => nome.focus());
     return el('div', { class: 'ficha', style: 'padding:0' },
       el('div', { class: 'ficha-cab' }, el('h3', {}, 'Novo artigo')),
-      el('div', { class: 'grelha3' }, campo('Nome', 'nNome', nome), campo('Tipo', 'nTipo', tipo), campo('Unidade base', 'nUnidade', un)),
+      el('div', { class: 'grelha3' }, campoForm('Nome', 'nNome', nome), campoForm('Tipo', 'nTipo', tipo), campoForm('Unidade base', 'nUnidade', un)),
       erro, el('div', {}, criar));
   }
 
-  function nomeDe(id) {
-    const m = porId(id);
-    return [m ? m.nome : '?', m && !m.ativo ? el('span', { class: 'desc-tag' }, ' (descontinuado)') : null];
+  // Custo e margem do orçamento do artigo (com «Aplicado» ou «Rever Preço», com o preço que está no artigo).
+  function resumoOrcamento() {
+    const r = orcamento;
+    return el('div', { class: 'kpis', id: 'aOrcamento' }, r && [
+      el('span', {}, 'Custo Total', el('b', {}, fmt(r2(r.custos.total), 2, 2) + ' €')),
+      el('span', {}, 'Margem do Orçamento', el('b', { class: r.margem < 0 ? 'mau' : '' }, r.margem === null ? '—' : fmt(r.margem, 1, 1) + ' %')),
+      el('span', {}, 'Orçamento', el('b', { class: r.estado === 'rever' ? 'rever' : '' }, ESTADOS_ORCAMENTO[r.estado] + (r.custos.incompleto ? ' · custo incompleto' : '')))]);
   }
-  // Uma alteração da BOM: grava, recarrega e redesenha; em erro mostra a mensagem geral.
-  function mudarBom(fn) {
-    erroBom = '';
-    return gravarCampo('bom:' + selId, fn).then(recarregarBom).catch(async e => { await recarregarBom(); falhou(msgErroGravar(e, NAO_GRAVOU)); });
-  }
-  // (As quantidades usam a mesma fila «bom:» — ver quantidadeEUnidade.)
-  // Artigos que podem entrar numa BOM: componentes e assemblies; descontinuados no fim, marcados.
-  function candidatos(excluir) {
-    const ok = artigos.filter(a => !soEntradas(a.tipo) && !excluir.has(a.id));
-    return [...ok.filter(a => a.ativo), ...ok.filter(a => !a.ativo)]
-      .sort((x, y) => (!x.ativo - !y.ativo) || x.nome.localeCompare(y.nome, 'pt'));
-  }
-  const seletor = escolhaArtigo;
-  function recusarCiclo(pai, filhoId) {
-    erroBom = `Não é possível: «${pai.nome}» já faz parte de «${porId(filhoId).nome}».`;
-    desenharFicha();
-  }
-
-  // Interior de uma assembly, só leitura, expansível por níveis; para (e avisa) se encontrar um ciclo.
-  function arvore(id, caminho) {
-    const ls = linhasDe(bom, id);
-    if (!ls.length) return el('div', { class: 'arvore' }, el('span', { class: 'aviso-linha' }, SEM_BOM));
-    return el('div', { class: 'arvore' }, ls.map(l => {
-      const m = porId(l.material_id) || { nome: '?', unidade: 'un' };
-      const u = l.unidade_registo || m.unidade, qr = l.quantidade_registo ?? l.quantidade;
-      const txtAlt = t => { const am = porId(t.material_id); return `${am ? am.nome : '?'} ${mostrarQtd(t.quantidade_registo ?? t.quantidade, t.unidade_registo || am?.unidade)} ${t.unidade_registo || am?.unidade}`; };
-      const alts = altsDe(bom, l.id).map(t => [t, ...juntosDe(bom, t.id)].map(txtAlt).join(' + ')).join(' · ');
-      let sub = null;
-      if (m.tipo === 'assembly') sub = caminho.has(m.id) ? el('div', { class: 'aviso-linha' }, `Ciclo na BOM de «${m.nome}».`) : arvore(m.id, new Set([...caminho, m.id]));
-      return el('div', {}, `${m.nome} — ${mostrarQtd(qr, u)} ${u}`, alts ? el('span', { class: 'alt' }, `   alt.: ${alts}`) : null, sub);
-    }));
-  }
-  function seta(chave, artigoId) {
-    if (porId(artigoId)?.tipo !== 'assembly') return null;
-    const aberto = abertos.has(chave);
-    return el('button', { class: 'seta', type: 'button', 'aria-expanded': String(aberto), title: 'Ver componentes',
-      onclick: () => { aberto ? abertos.delete(chave) : abertos.add(chave); desenharFicha(); } }, aberto ? '▾' : '▸');
-  }
-
-  // Caixa de quantidade + unidade de uma linha ou alternativo (registo escrito + base convertida).
-  function quantidadeEUnidade(reg, artigo, gravarReg, erroEl) {
-    const m = artigo || { unidade: 'un' };
-    // Escrito numa unidade que o artigo já não tem: mostra-se e edita-se na base.
-    const valida = reg.unidade_registo && unidadesDe(m).includes(reg.unidade_registo);
-    const u = valida ? reg.unidade_registo : m.unidade;
-    const mostrado = valida && reg.quantidade_registo !== null ? reg.quantidade_registo : arredondarRegisto(reg.quantidade, m.unidade);
-    const inp = el('input', { class: 'qtdIn', inputMode: 'decimal', autocomplete: 'off', 'aria-label': 'Quantidade' });
-    // Mesma fila de todas as gravações desta BOM: uma quantidade escrita grava antes de uma troca de
-    // preferencial ou de unidade feita logo a seguir (senão perdia-se ou ia para o artigo errado).
-    ligar(inp, erroEl, mostrado, { chave: 'bom:' + selId, mostrar: v => mostrarQtd(v, u), validar: t => validarQuantidade(t, u),
-      gravar: async v => { const base = r6(paraBase(v, u, m)); await gravarReg({ unidade_registo: u, quantidade_registo: v, quantidade: base });
-        Object.assign(reg, { unidade_registo: u, quantidade_registo: v, quantidade: base }); } });
-    const us = unidadesDe(m);
-    const un = us.length > 1
-      ? el('select', { class: 'un', 'aria-label': 'Unidade', onchange: e => {
-          const nova = e.target.value;
-          // A conversão faz-se na vez da fila, com a quantidade já atualizada por uma edição anterior.
-          mudarBom(async () => {
-            const registo = registoNaUnidade(reg.quantidade, nova, m);
-            if (registo === null) { erroBom = `Em ${nova}, esta quantidade ficava 0. Mantém-se em ${u}.`; return; }
-            await gravarReg({ unidade_registo: nova, quantidade_registo: registo, quantidade: r6(paraBase(registo, nova, m)) });
-          });
-        } }, us.map(x => el('option', { value: x, selected: x === u }, x)))
-      : el('span', { class: 'un unbox', 'aria-label': 'Unidade (só uma disponível)' }, u);
-    return [inp, un];
-  }
-
-  // Um cartão da BOM: visto | nome | etiqueta e botões | quantidade | unidade; avisos e interior por baixo.
-  // `junto`: artigo de um alternativo com vários (sem visto; do 2.º em diante, `mais` = «+» no lugar dele).
-  function item(reg, { preferido, junto = false, mais = '', grupo, podePreferir = true, aoPreferir, acoes, gravarReg, chave }) {
-    const artigo = porId(reg.material_id);
-    const erro = el('div', { class: 'erro' });
-    const [inp, un] = quantidadeEUnidade(reg, artigo, gravarReg, erro);
-    const visto = junto ? el('span', { class: 'mais', 'aria-hidden': 'true' }, mais) : el('input', { type: 'radio', class: 'visto', name: grupo, checked: preferido, disabled: !preferido && !podePreferir,
-      'aria-label': `Preferencial: ${artigo ? artigo.nome : ''}`, title: !preferido && !podePreferir ? 'Já é preferencial noutro componente desta BOM.' : 'Marcar como preferencial',
-      onchange: () => aoPreferir && aoPreferir() });
-    return el('div', { class: 'item ' + (preferido ? 'pref' : junto ? 'junto' : 'alt') }, visto,
-      el('div', { class: 'nome', title: artigo ? artigo.nome + (artigo.ativo ? '' : ' (descontinuado)') : '' }, seta(chave, reg.material_id), ...nomeDe(reg.material_id)),
-      inp, un,
-      el('div', { class: 'acoes' }, el('span', { class: preferido ? 'tag-pref' : 'tag-alt' }, preferido ? 'Preferencial' : junto ? 'Em conjunto' : 'Alternativo'), acoes),
-      el('div', { class: 'extra' }, erro,
-        artigo && artigo.tipo === 'assembly' && !temBom(artigo.id) && el('div', { class: 'aviso-linha' }, SEM_BOM),
-        abertos.has(chave) && artigo && arvore(artigo.id, new Set([selId, artigo.id]))));
-  }
-
-  // Cabeçalho de um alternativo com vários artigos: «X + Y» (só para se ver; não é um artigo nem fica na lista).
-  function cartaoConjunto(artigosDele, aoTirar) {
-    const nome = artigosDele.map(r => porId(r.material_id)?.nome || '?').join(' + ');
-    return el('div', { class: 'item alt conjunto' },
-      el('input', { type: 'radio', class: 'visto', disabled: true, 'aria-label': `Preferencial: ${nome}`, title: 'Um alternativo com vários artigos não pode ser preferencial.' }),
-      el('div', { class: 'nome', title: nome }, nome),
-      el('div', { class: 'acoes' }, el('span', { class: 'tag-alt' }, 'Alternativo'), el('button', { class: 'lnk', type: 'button', onclick: aoTirar }, 'Tirar alternativo')));
-  }
-
+  // BOM só para consulta: edita-se no orçamento do artigo.
   function seccaoBom(produto) {
-    const linhas = linhasDe(bom, produto.id);
-    const prefs = new Set(linhas.map(l => l.material_id));
-    const artigoDe = id => porId(id);
-    const grupos = linhas.map((l, i) => {
-      const alts = altsDe(bom, l.id);
-      const cartoes = [item(l, { preferido: true, grupo: 'pref-' + l.id, chave: 'l' + l.id,
-        gravarReg: c => DB.atualizarLinha(l.id, c),
-        acoes: [el('button', { class: 'lnk', type: 'button', onclick: () => mudarBom(() => DB.atualizarLinha(l.id, { ativo: false })) }, 'Tirar linha')] })];
-      for (const t of alts) {
-        const juntos = juntosDe(bom, t.id);
-        const tirarAlt = () => mudarBom(() => DB.atualizarAlternativa(t.id, { ativo: false }));
-        if (!juntos.length) cartoes.push(item(t, { preferido: false, grupo: 'pref-' + l.id, chave: 't' + t.id,
-          podePreferir: !prefs.has(t.material_id),
-          aoPreferir: () => mudarBom(() => DB.tornarPreferencial(l, t)),
-          gravarReg: c => DB.atualizarAlternativa(t.id, c),
-          acoes: [el('button', { class: 'lnk', type: 'button', onclick: tirarAlt }, 'Tirar alternativo')] }));
-        else {
-          // Tirar o 1.º: outro artigo do conjunto toma o lugar dele, desde que não seja já outro alternativo desta linha.
-          const tirarPrimeiro = () => {
-            const outro = juntos.find(j => !alts.some(a => a.material_id === j.material_id));
-            if (outro) return mudarBom(() => DB.tirarCabeca(t, outro));
-            erroBom = `Não é possível: «${porId(juntos[0].material_id)?.nome || '?'}» já é outro alternativo deste componente.`;
-            desenharFicha();
-          };
-          cartoes.push(cartaoConjunto([t, ...juntos], tirarAlt));
-          for (const j of [t, ...juntos]) cartoes.push(item(j, { preferido: false, junto: true, mais: j === t ? '' : '+', chave: 't' + j.id,
-            gravarReg: c => DB.atualizarAlternativa(j.id, c),
-            acoes: [el('button', { class: 'lnk', type: 'button', onclick: j === t ? tirarPrimeiro : () => mudarBom(() => DB.atualizarAlternativa(j.id, { ativo: false })) }, 'Tirar artigo')] }));
-        }
-        // Artigos a juntar: qualquer componente ou assembly, exceto o próprio produto e os que já estão neste alternativo.
-        const maisJunto = seletor('+ Juntar artigo a este alternativo…', candidatos(new Set([produto.id, t.material_id, ...juntos.map(j => j.material_id)])), id => {
-          if (criaCiclo(produto.id, id, bom, artigoDe)) return recusarCiclo(produto, id);
-          mudarBom(() => DB.criarAlternativa(l.id, id, 1, porId(id).unidade, 1, t.id));
-        });
-        maisJunto.classList.add('sel-junto');
-        cartoes.push(maisJunto);
-      }
-      // Alternativo: qualquer componente ou assembly, exceto o próprio produto, os preferenciais desta BOM
-      // e os alternativos já postos; a quantidade inicial segue a do preferencial se a unidade existir.
-      const maisAlt = seletor('Selecionar alternativo…', candidatos(new Set([produto.id, ...prefs, ...alts.map(t => t.material_id)])), id => {
-        if (criaCiclo(produto.id, id, bom, artigoDe)) return recusarCiclo(produto, id);
-        const novoArt = porId(id);
-        const mesma = l.unidade_registo && unidadesDe(novoArt).includes(l.unidade_registo);
-        const u = mesma ? l.unidade_registo : novoArt.unidade, reg = mesma ? (l.quantidade_registo ?? 1) : 1;
-        mudarBom(() => DB.criarAlternativa(l.id, id, reg, u, r6(paraBase(reg, u, novoArt))));
-      });
-      return el('div', { class: 'linha' }, el('p', { class: 'grupo' }, `Componente ${i + 1}`), el('div', { class: 'itens' }, cartoes, maisAlt));
-    });
-    const novaLinha = seletor('+ Linha: selecionar artigo…', candidatos(new Set([produto.id, ...prefs])), id => {
-      if (criaCiclo(produto.id, id, bom, artigoDe)) return recusarCiclo(produto, id);
-      const m = porId(id);
-      mudarBom(() => DB.criarLinha(produto.id, id, 1, m.unidade, 1));
-    });
-    return el('div', { class: 'bom' }, el('span', { class: 'label' }, 'BOM'),
+    const linhas = linhasDe(bom, produto.id), nome = m => m ? m.nome + (m.ativo ? '' : ' (descontinuado)') : '?';
+    return el('div', { class: 'bom' },
+      el('div', { class: 'h3-linha', style: 'max-width:760px' }, el('div', { class: 'label-linha' }, el('span', { class: 'label' }, 'BOM'), info('Só para consulta. «Editar» abre o orçamento deste artigo, onde se mudam os materiais; a BOM só muda com «Aplicar ao Artigo».')),
+        el('button', { class: 'btn', type: 'button', id: 'aEditarBom', onclick: async e => {
+          const b = e.currentTarget; b.disabled = true;
+          try { await G.esperar(); await Orcamentos.abrirDoArtigo(produto.id); } catch (ex) { G.falhou(msgErroGravar(ex, NAO_GUARDOU)); } finally { b.disabled = false; }
+        } }, 'Editar')),
+      resumoOrcamento(),
       !linhas.length && el('p', { class: 'aviso' }, SEM_BOM),
-      el('div', { class: 'erro', role: 'alert' }, erroBom),
-      ...grupos, el('div', { class: 'filtros' }, novaLinha));
+      el('div', { class: 'bomv' }, linhas.flatMap(l => { const m = porId(l.material_id); return [
+        el('div', { class: 'p' }, el('span', {}, nome(m)), el('span', {}, qtdDaBom(l, m))),
+        ...altsDe(bom, l.id).map(t => el('div', { class: 'a' }, el('span', {}, 'Alternativo: ' + textoAlternativo(t, bom, porId)))),
+        m?.tipo === 'assembly' && arvoreLeitura(m.id, bom, porId, new Set([produto.id, m.id]))]; })));
   }
 
   $('aProcura').addEventListener('input', desenharLista);
@@ -3197,6 +3435,651 @@ const Artigos = (() => {
   $('btnNovo').addEventListener('click', () => { novo = true; desenharLista(); desenharFicha(); });
 
   return { abrirEcra };
+})();
+
+/* ---------- Artigos e BOM › Orçamentos (spec Orçamentos, maquete aceite orcamentos.html) ---------- */
+const ESTADOS_ORCAMENTO = { semArtigo: 'Sem Artigo', porAplicar: 'Por Aplicar', aplicado: 'Aplicado', rever: 'Rever Preço' };
+window.Orcamentos = (() => {
+  const NAO_CARREGOU = 'Não foi possível carregar. Tentar novamente.';
+  const NOME_REF = { ultima: 'Última Compra', m3: 'Média 3 meses', m6: 'Média 6 meses', m12: 'Média 12 meses', cara: 'Mais Cara (1 ano)', manual: 'Manual' };
+  const G = criarGravador('oGuardado', 'oErroGeral');
+  // D = { artigos, bom, entradas, stock, orcs, base }; doArtigo = { movimentos, emOrc } do artigo ligado ao orçamento aberto.
+  let D = null, doArtigo = null, carga = 0, vista = 'lista', atual = null, procura = '', verArquivados = false, msgOk = '', erroMat = '', dadosAbertos = true;
+  let trocas = new Map();      // «usar neste cálculo»: linha → alternativo; só em memória
+  let vivos = [], forma = '', C = null;      // vivos = o que se recalcula sem redesenhar; C = contas do orçamento aberto
+  const abertos = new Set();      // «ver componentes» e «ver preços» abertos
+  const caixa = () => $('ecraOrcamentos');
+  const visivel = () => sessao?.ecra === 'Artigos e BOM' && sessao.sub === 'Orçamentos';
+  const porId = id => D.artigos.find(a => a.id === id);
+  const orc = (id = atual) => D.orcs.find(o => o.id === id) || null;
+  const artigoDe = o => o.artigo_id ? porId(o.artigo_id) || null : null;
+  const nomeDe = o => artigoDe(o)?.nome ?? o.nome;
+  const fe = n => fmt(r2(n), 2, 2) + ' €', fu = (v, u) => `${fmt(v, 2, v < 0.1 ? 4 : 2)} €/${u}`, fp = n => n === null ? '—' : fmt(n, 1, 1) + ' %';
+  const uuid = () => crypto.randomUUID();
+  const lnk = (texto, onclick, props = {}) => el('button', { class: 'lnk', type: 'button', onclick, ...props }, texto);
+  const btn = (texto, onclick, props = {}) => el('button', { class: 'btn', type: 'button', onclick, ...props }, texto);
+
+  // `fresco`: antes de aplicar, vai primeiro ao Dropbox buscar o que outro aparelho gravou.
+  async function ler(fresco = false) {
+    if (fresco) await DB.atualizar();
+    const [artigos, bom, entradas, mov, orcs, base] = await Promise.all([DB.listarArtigos(), DB.bomAtiva(), DB.entradasParaCusto(), DB.movimentosStock(), DB.listarOrcamentos(), DB.lerCustosBase()]);
+    return { artigos, bom, entradas, stock: calcularStock(mov), orcs, base };
+  }
+  async function lerDoArtigo() {
+    const a = atual && artigoDe(orc());
+    if (!a) { doArtigo = null; return; }
+    const [movimentos, emOrc] = await Promise.all([DB.movimentosDe(a.id), DB.emOrcamentos(a.id)]);
+    doArtigo = { movimentos, emOrc };
+  }
+
+  /* ----- contas de um orçamento com os dados `d` ----- */
+  function contexto(d, comTrocas) {
+    const artigos = new Map(d.artigos.map(a => [a.id, a])), orcs = new Map(d.orcs.filter(o => o.artigo_id).map(o => [o.artigo_id, o]));
+    return { base: d.base, artigoDe: id => artigos.get(id), bom: d.bom, entradas: d.entradas, orcamentoDe: id => orcs.get(id) || null, hoje: hoje(), trocas: comTrocas };
+  }
+  // preco e margem: com «Aplicado» ou «Rever Preço», os do preço que está no artigo; senão os do preço final.
+  function resumir(o, d, ctx = contexto(d)) {
+    const custos = custosOrcamento(o, ctx), sugerido = precoSugerido(custos, margensDe(o, d.base)), final = o.preco_final ?? sugerido;
+    const artigo = o.artigo_id ? ctx.artigoDe(o.artigo_id) || null : null;
+    const estado = estadoOrcamento(o, { total: ctx.trocas?.size ? custosOrcamento(o, { ...ctx, trocas: null }).total : custos.total, limitePct: def.limite_precos,
+      bomIgual: !!artigo && bomIgual(o, d.bom, ctx.artigoDe), artigoExiste: !!artigo });
+    const preco = ['aplicado', 'rever'].includes(estado) && artigo.preco_sugerido !== null ? artigo.preco_sugerido : final;
+    return { orc: o, custos, sugerido, final, artigo, estado, preco, margem: margemPct(preco, custos.total) };
+  }
+
+  /* ----- gravar ----- */
+  const guardar = o => { const i = D.orcs.findIndex(x => x.id === o.id); if (i < 0) D.orcs.push(o); else D.orcs[i] = o; return o; };
+  const gravarOrc = (id, fn, op) => G.gravarCampo('orc:' + id, async () => guardar(await DB.mudarOrcamento(id, fn, op)));
+  const semGravar = e => { if (visivel()) desenhar(); G.falhou(msgErroGravar(e, NAO_GUARDOU)); };
+  // Clique que muda o orçamento: grava e redesenha. `fn` é pura, sobre o registo mais recente.
+  function muda(fn, op) { msgOk = ''; erroMat = ''; return gravarOrc(atual, fn, op).then(() => desenhar(), semGravar); }
+  // Linha, alternativo e material encontram-se pelo id: noutro aparelho podem já não existir (null = nada a gravar).
+  const naLinha = (lid, f) => o => o.materiais.some(l => l.id === lid) ? { materiais: o.materiais.flatMap(l => l.id === lid ? f(l) : [l]) } : null;
+  const noMaterial = (lid, tid, mid, f) => naLinha(lid, l => tid
+    ? { ...l, alternativos: l.alternativos.map(t => t.id === tid ? { ...t, artigos: t.artigos.map(m => m.material_id === mid ? { ...m, ...f(m) } : m) } : t) }
+    : l.material_id === mid ? { ...l, ...f(l) } : l);
+  const noAlternativo = (lid, tid, f) => naLinha(lid, l => ({ ...l, alternativos: l.alternativos.flatMap(t => t.id === tid ? f(t) : [t]) }));
+  const soMaterial = ({ material_id, unidade_base, quantidade, quantidade_registo, unidade_registo, ref, preco_manual, na_impressao }) =>
+    ({ material_id, unidade_base, quantidade, quantidade_registo, unidade_registo, ref: ref ?? null, preco_manual: preco_manual ?? null, na_impressao: na_impressao ?? null });
+  const novoMaterial = (a, q = a.unidade === 'kg' ? 0.1 : 1, u = a.unidade) => soMaterial({ material_id: a.id, unidade_base: a.unidade, quantidade: r6(paraBase(q, u, a)), quantidade_registo: q, unidade_registo: u });
+
+  /* ----- peças do ecrã ----- */
+  // Elemento cujo conteúdo (ou atributos) se recalcula depois de cada gravação, sem redesenhar o campo com foco.
+  function vivo(tag, props, fn) {
+    const e = el(tag, props), correr = () => { const r = fn(e); if (r !== undefined) e.replaceChildren(...[r].flat(3).filter(x => x !== null && x !== false).map(x => x.nodeType ? x : document.createTextNode(String(x)))); };
+    vivos.push(correr); correr();
+    return e;
+  }
+  const infoViva = fn => { const i = info(''); const correr = () => { const t = fn(); i.dataset.dica = t; i.setAttribute('aria-label', t); }; vivos.push(correr); correr(); return i; };
+  // Validação de um número entre min e max; vazio = null (volta à sugestão) quando se pode.
+  const entre = (min, max, nCasas, vazio = true) => t => {
+    if (!String(t).trim()) return vazio ? { ok: true, valor: null } : { ok: false, erro: 'Obrigatório.' };
+    const n = normalizarNumero(t), nao = erro => ({ ok: false, erro });
+    if (n === null) return nao(NAO_NUMERO);
+    if (casas(n) > nCasas) return nao(nCasas ? `No máximo ${nCasas} casas decimais.` : 'Tem de ser um número inteiro.');
+    return Number(n) < min || Number(n) > max ? nao(max === Infinity ? `Mínimo: ${min}.` : `Entre ${min} e ${max}.`) : { ok: true, valor: Number(n) };
+  };
+  // Campo que grava ao sair. valor() lê o valor atual; sugestao() = valor de Custos Base, a cinzento enquanto o campo está vazio.
+  function campoVivo(id, { valor, gravar, validar, chave, mostrar = v => v === null ? '' : fmt(v, 0, 4), sugestao = null, un = null, rotulo = null, dica = '', titulo = 'Valor sugerido em Custos Base', texto = false }) {
+    const i = el('input', { id, inputMode: texto ? null : 'decimal', autocomplete: 'off', placeholder: dica, 'aria-label': rotulo }), er = el('div', { class: 'erro' });
+    const por = G.ligar(i, er, valor(), { chave, mostrar, validar, gravar });
+    const correr = () => { por(valor()); if (sugestao) { const s = valor() === null; i.placeholder = mostrar(sugestao()); i.classList.toggle('sugestao', s); i.title = s ? titulo : ''; } };
+    vivos.push(correr); correr();
+    return { campo: un === null ? i : el('div', { class: 'com-un' }, i, el('span', {}, un)), erro: er };
+  }
+  // O mesmo para um campo do orçamento aberto (uma coluna do registo). `op` = opções da gravação.
+  function campoOrc(id, coluna, { op, ...resto }) {
+    const oid = atual;
+    return campoVivo(id, { valor: () => orc(oid)[coluna], chave: 'orc:' + oid, ...resto,
+      gravar: async v => { guardar(await DB.mudarOrcamento(oid, () => ({ [coluna]: v }), op)); mexido(); } });
+  }
+  // Botão que dá lugar à escolha de um artigo a escrever; sem escolher, volta o botão.
+  const PROCURA = '_procura';      // id do campo = id do botão + isto: desenhar() volta a abrir a procura em curso
+  function botaoEscolha(texto, cls, rotulo, opcoes, ok, id) {
+    const b = el('button', { class: cls, type: 'button', id, onclick: () => {
+      const e = escolhaArtigo(rotulo, opcoes(), v => { i.blur(); b.focus({ preventScroll: true }); ok(v); }, { id: id + PROCURA }), i = e.querySelector('input');
+      b.replaceWith(e); i.focus();
+      i.addEventListener('blur', () => { if (e.isConnected) e.replaceWith(b); });
+    } }, texto);
+    return b;
+  }
+  let dlg = null;
+  function dialogo(cls, titulo, ...f) {
+    if (!dlg) { dlg = el('dialog'); document.body.appendChild(dlg); }
+    dlg.className = 'dlg dlg-curto orc ' + cls; dlg.setAttribute('aria-label', titulo);
+    dlg.replaceChildren(el('h3', {}, titulo), ...f.flat().filter(Boolean));
+    if (!dlg.open) dlg.showModal();
+    return dlg;
+  }
+  const fecharDlg = () => { if (dlg?.open) dlg.close(); };
+  const cancelar = (texto = 'cancelar') => lnk(texto, fecharDlg);
+
+  /* ----- lista ----- */
+  function linhasLista() {
+    const ps = paraProcurar(procura).split(/\s+/).filter(Boolean), ctx = contexto(D);
+    const lista = D.orcs.filter(o => (verArquivados || !o.arquivado) && ps.every(p => paraProcurar(`${nomeDe(o)} ${artigoDe(o)?.codigo || ''}`).includes(p)))
+      .sort((x, y) => nomeDe(x).localeCompare(nomeDe(y), 'pt'));
+    if (!lista.length) return [el('tr', {}, el('td', { colSpan: 7, class: 'vazio' }, D.orcs.length ? 'Nenhum orçamento.' : 'Ainda não há orçamentos.'))];
+    return lista.map(o => {
+      const r = resumir(o, D, ctx), abre = () => abrirOrcamento(o.id);
+      const arquivar = e => { e.stopPropagation(); gravarOrc(o.id, () => ({ arquivado: !o.arquivado }), { tocar: false }).then(desenhar, semGravar); };
+      return el('tr', { class: 'clicavel', tabindex: '0', onclick: abre, onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) abre(); } },
+        el('td', { title: nomeDe(o) }, nomeDe(o)), el('td', {}, r.artigo ? r.artigo.codigo : '—'),
+        el('td', { class: 'n', title: r.custos.incompleto ? 'Custo incompleto: sem preço em ' + r.custos.semPreco.join(', ') : '' }, fe(r.custos.total) + (r.custos.incompleto ? ' *' : '')),
+        el('td', { class: 'n' }, fe(r.preco)), el('td', { class: 'n' + (r.margem < 0 ? ' neg' : '') }, fp(r.margem)), el('td', {}, etiqueta(o, r.estado)),
+        el('td', { class: 'ac' }, lnk(o.arquivado ? 'repor' : 'arquivar', arquivar)));
+    });
+  }
+  const etiqueta = (o, estado) => el('span', { class: 'tag ' + (o.arquivado ? '' : estado) }, o.arquivado ? 'Arquivado' : ESTADOS_ORCAMENTO[estado]);
+  function lista() {
+    const cols = ['', '80px', '110px', '110px', '170px', '130px', '80px'], corpo = el('tbody', { id: 'oLista' }, linhasLista());
+    const p = el('input', { id: 'oProcura', value: procura, placeholder: 'Procurar por nome ou código', 'aria-label': 'Procurar por nome ou código', autocomplete: 'off' });
+    const refazer = () => corpo.replaceChildren(...linhasLista());
+    p.addEventListener('input', () => { procura = p.value; refazer(); });
+    return [el('div', { class: 'linhaflex entre' }, el('div', { class: 'linhaflex', style: 'flex:1' }, el('div', { class: 'procura' }, p),
+        el('label', { class: 'check' }, el('input', { type: 'checkbox', id: 'oArquivados', checked: verArquivados, onchange: e => { verArquivados = e.target.checked; refazer(); } }), 'Mostrar arquivados')),
+        btn('+ Novo Orçamento', novo, { id: 'btnNovoOrc' })),
+      el('div', { class: 'erro', id: 'oErroGeral', role: 'alert' }, G.erro()),
+      el('div', { class: 'tabela' }, el('table', { class: 'ajusta', style: minimoTabela(cols) }, el('colgroup', {}, cols.map(c => el('col', c ? { style: `width:${c}` } : {}))),
+        el('thead', {}, el('tr', {}, ['Nome', 'Artigo', 'Custo Total', 'Preço Final', 'Margem do Orçamento', 'Estado', ''].map((t, i) => el('th', { class: i > 1 && i < 5 ? 'n' : '' }, t)))), corpo)),
+      D.orcs.length ? el('p', { class: 'nota' }, 'Com «Aplicado» ou «Rever Preço», o preço e a margem são os do preço que está no artigo. * custo incompleto.') : null];
+  }
+  function novo() {
+    let artigoId = null;
+    const nome = el('input', { id: 'noNome', autocomplete: 'off', placeholder: 'Ex.: Suporte de auscultadores' }), erro = el('div', { class: 'erro', role: 'alert' });
+    const asm = D.artigos.filter(a => a.tipo === 'assembly').sort((x, y) => (!x.ativo - !y.ativo) || x.nome.localeCompare(y.nome, 'pt'));
+    const criar = btn('Criar', async () => {
+      const n = nome.value.trim(); erro.textContent = '';
+      if (!artigoId && !n) return void (erro.textContent = 'Escrever um nome ou escolher uma assembly.');
+      if (!artigoId && n.length > 200) return void (erro.textContent = 'O nome tem no máximo 200 caracteres.');
+      criar.disabled = true;
+      try {
+        if (artigoId) await abrirDoArtigo(artigoId);
+        else { const o = guardar(await DB.criarOrcamento({ nome: n })); await abrirOrcamento(o.id); }
+        fecharDlg();
+      } catch (e) { erro.textContent = msgErroGravar(e, NAO_GUARDOU); criar.disabled = false; }
+    }, { id: 'noCriar' });
+    nome.addEventListener('input', () => { artigoId = null; asmEsc.por(null); });
+    nome.addEventListener('keydown', e => { if (e.key === 'Enter') criar.click(); });
+    const asmEsc = escolhaLista({ id: 'noArtigo', rotulo: 'Assembly existente', dica: 'Nome ou código', opcoes: asm.map(a => [a.id, `${a.codigo} ${a.nome}${a.ativo ? '' : ' (descontinuado)'}`]), ok: v => { artigoId = v; nome.value = ''; } });
+    dialogo('dlg-novo', 'Novo Orçamento', campoForm('Nome da ideia ou peça', 'noNome', nome), campoForm('Ou uma assembly existente', 'noArtigo', asmEsc, 'Abre com os materiais da BOM. Cada artigo tem um só orçamento: se já existir, abre esse.'),
+      erro, el('div', { class: 'acoes-form' }, criar, cancelar()));
+    nome.focus();
+  }
+
+  /* ----- Custos Base ----- */
+  function custosBase() {
+    const icone = d => { const s = el('span'); s.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${d}</svg>`; return s.firstChild; };
+    const gravar = k => async v => { D.base = await DB.gravarCustosBase({ [k]: v }); atualizar(); };
+    const c = (texto, k, un, min, max, nCasas, dica) => {
+      const { campo, erro } = campoVivo('cb_' + k, { valor: () => D.base[k], chave: 'base', validar: entre(min, max, nCasas, false), gravar: gravar(k), un });
+      return campoForm(texto, 'cb_' + k, campo, dica, erro);
+    };
+    const tema = (sugere, d, titulo, res, ...f) => el('section', { class: 'tema' + (sugere ? ' sugere' : '') }, el('header', {}, icone(d), el('h3', {}, titulo)), ...f,
+      res && el('div', { class: 'res' }, el('span', {}, res[0]), vivo('b', {}, () => fe(res[1](D.base)) + res[2])));
+    const ref = escolhaLista({ id: 'cb_ref_preco', rotulo: 'Referência de Preço', valor: D.base.ref_preco, opcoes: Object.entries(NOME_REF).filter(([k]) => k !== 'manual'),
+      ok: v => G.gravarCampo('base', () => gravar('ref_preco')(v)).catch(e => { ref.por(D.base.ref_preco); G.falhou(msgErroGravar(e, NAO_GUARDOU)); }) });
+    const titulo = (t, nota) => el('div', {}, el('h3', {}, t), el('p', { class: 'nota' }, nota));
+    return [el('div', { class: 'linhaflex entre' }, titulo('Valores Gerais', 'Iguais para todos os orçamentos. Só se mudam aqui.'), el('span', { class: 'estado', id: 'oGuardado', 'aria-live': 'polite' }, G.texto())),
+      el('div', { class: 'erro', id: 'oErroGeral', role: 'alert' }, G.erro()),
+      el('div', { class: 'temas', id: 'oBase' },
+        tema(0, '<path d="M4 4h16v16H4zM4 8h16M12 8v5M9.5 13h5l-2.5 3z"/>', 'Impressora', ['Por hora', b => b.custo_aquisicao / b.vida_util_h * (1 + b.consumiveis_pct / 100), '/h'],
+          c('Custo de Aquisição, com portes', 'custo_aquisicao', '€', 0, Infinity, 2), c('Vida Útil Esperada', 'vida_util_h', 'h', 1, Infinity, 0),
+          c('Consumíveis para a Impressora', 'consumiveis_pct', '%', 0, 100, 1, 'Peças de reparação esperadas durante a vida útil da impressora, em % do custo de aquisição.')),
+        tema(0, '<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>', 'Eletricidade', ['Por hora', b => b.potencia_w / 1000 * b.preco_kwh, '/h'], c('Preço', 'preco_kwh', '€/kWh', 0, Infinity, 4), c('Potência Média', 'potencia_w', 'W', 0, Infinity, 1)),
+        tema(0, '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>', 'Mão de Obra', ['Por minuto', b => b.valor_hora / 60, '/min'], c('Valor da Hora', 'valor_hora', '€/h', 0, Infinity, 2))),
+      titulo('Sugestões', 'Ponto de partida de cada orçamento, a cinzento. Escrever outro valor num orçamento não muda nada aqui.'),
+      el('div', { class: 'temas' },
+        tema(1, '<path d="M12 3 4 7v10l8 4 8-4V7zM4 7l8 4 8-4M12 11v10"/>', 'Materiais', null, campoForm('Referência de Preço', 'cb_ref_preco', ref, 'Preço de compra usado em cada material enquanto não se escolher outro no orçamento.')),
+        tema(1, '<path d="M12 3 2 20h20zM12 10v4M12 17v.5"/>', 'Falhas', null, c('Taxa de Sucesso', 'taxa_sucesso', '%', 1, 100, 1, 'Percentagem das impressões que saem bem à primeira.')),
+        tema(1, '<path d="M5 19 19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>', 'Margens', null, c('Margem dos Materiais', 'margem_materiais', '%', 0, 95, 1), c('Margem da Impressão e Outros', 'margem_impressao', '%', 0, 95, 1),
+          c('Margem da Mão de Obra', 'margem_mao_obra', '%', 0, 95, 1),
+          vivo('span', { class: 'nota' }, () => `Sobre o preço de venda. Markup ${['margem_materiais', 'margem_impressao', 'margem_mao_obra'].map(k => fmt(markup(D.base[k]), 0, 0) + ' %').join(', ').replace(/, ([^,]*)$/, ' e $1')}.`)))];
+  }
+
+  /* ----- página: materiais ----- */
+  const achar = (lid, tid, mid) => { const l = orc()?.materiais.find(x => x.id === lid); return tid ? l?.alternativos.find(t => t.id === tid)?.artigos.find(x => x.material_id === mid) : l?.material_id === mid ? l : undefined; };
+  const nomesDe = ms => ms.map(m => porId(m.material_id)?.nome || DESCONHECIDO).join(' + ');
+  const contaMat = m => custoMaterialOrc(m, C.taxa, C.ctx, undefined, new Set(C.orc.artigo_id ? [C.orc.artigo_id] : []));
+  const somaMats = ms => ms.reduce((s, m) => s + contaMat(m).custo, 0);
+  const prefsDe = o => new Set(o.materiais.map(l => l.material_id));
+  // Artigos que podem ser materiais: componentes e assemblies; descontinuados no fim, marcados.
+  function candidatos(excluir) {
+    const fora = new Set([orc().artigo_id, ...excluir]);
+    return D.artigos.filter(a => !soEntradas(a.tipo) && !fora.has(a.id)).sort((x, y) => (!x.ativo - !y.ativo) || x.nome.localeCompare(y.nome, 'pt'));
+  }
+  const recusar = texto => { erroMat = texto; desenhar(); $('oErroMat')?.scrollIntoView({ block: 'nearest' }); };
+  // Pôr um artigo como material; recusa os que já contêm o artigo do orçamento.
+  const comNovo = fn => id => {
+    const pai = artigoDe(orc());
+    if (pai && criaCiclo(pai.id, id, D.bom, porId)) return recusar(`Não é possível: «${pai.nome}» já faz parte de «${porId(id).nome}».`);
+    return fn(porId(id));
+  };
+  function identidade(a, papel) {
+    return el('div', { class: 'ident' }, el('span', {}, a.codigo), el('span', {}, NOME_TIPO[a.tipo]), el('em', {}, papel), !a.ativo && el('span', { class: 'aviso-linha' }, 'Descontinuado'));
+  }
+  // Quantidade e unidade; a unidade só se escolhe quando o artigo tem equivalências.
+  function quantidade(lid, tid, m, pre) {
+    const a = porId(m.material_id), oid = atual, u = quantidadeAtual(m, a)?.unidade_registo ?? a.unidade, us = unidadesDe(a);
+    const atualDe = () => { const x = achar(lid, tid, a.id), q = x && quantidadeAtual(x, a); return q ? q.quantidade_registo : null; };
+    const { campo, erro } = campoVivo(pre + 'q', { valor: atualDe, chave: 'orc:' + oid, mostrar: v => v === null ? '' : fmt(v, 0, 3), validar: t => validarQuantidade(t, u), rotulo: 'Quantidade de ' + a.nome,
+      gravar: async v => { guardar(await DB.mudarOrcamento(oid, noMaterial(lid, tid, a.id, () => ({ unidade_base: a.unidade, unidade_registo: u, quantidade_registo: v, quantidade: r6(paraBase(v, u, a)) })))); mexido(); } });
+    const mudarUnidade = nova => {
+      const x = achar(lid, tid, a.id), q = x && quantidadeAtual(x, a);
+      if (q && registoNaUnidade(q.quantidade, nova, a) === null) return recusar(`Em ${nova}, esta quantidade ficava 0. Mantém-se em ${u}.`);
+      muda(noMaterial(lid, tid, a.id, y => { const b = quantidadeAtual(y, a); if (!b) return {};
+        const reg = registoNaUnidade(b.quantidade, nova, a) ?? b.quantidade; return { unidade_base: a.unidade, unidade_registo: nova, quantidade_registo: reg, quantidade: r6(paraBase(reg, nova, a)) }; }));
+    };
+    return el('div', { class: 'qun' }, campo, us.length > 1 ? escolhaLista({ id: pre + 'u', rotulo: 'Unidade de ' + a.nome, valor: u, opcoes: us.map(x => [x, x]), ok: mudarUnidade }) : el('span', {}, u), erro);
+  }
+  const abrirFechar = (chave, abrir, fechar) => { const ab = abertos.has(chave);
+    return lnk(ab ? fechar : abrir, () => { ab ? abertos.delete(chave) : abertos.add(chave); desenhar(); }, { 'aria-expanded': String(ab) }); };
+  // Seis referências de preço (sempre todas à vista), ou os componentes de uma subassembly.
+  function precos(lid, tid, m, pre) {
+    const a = porId(m.material_id);
+    if (a.tipo === 'assembly') {
+      const chave = 'sub:' + pre, sub = C.ctx.orcamentoDe(a.id), semBom = !linhasDe(D.bom, a.id).length;
+      const custoDe = (linha, produtoId) => { const s = materiaisDaSub(produtoId, C.ctx), x = s.linhas.find(y => y.id === linha.id); return x ? fe(custoMaterialOrc(x, s.taxa, C.ctx, undefined, new Set([produtoId])).custo) : ''; };
+      return el('div', { class: 'campo' }, abrirFechar(chave, '▸ ver componentes', '▾ ver componentes'),
+        abertos.has(chave) && arvoreLeitura(a.id, D.bom, porId, new Set([orc().artigo_id, a.id]), custoDe),
+        semBom && el('div', { class: 'aviso-linha' }, SEM_BOM),
+        (!sub || sub.arquivado) && el('div', { class: 'aviso-linha' }, 'Só materiais: esta subassembly ainda não tem orçamento.'));
+    }
+    const r = referenciasPreco(a.id, D.entradas, hoje()), p = precoEscolhido(m, r, D.base.ref_preco), un = a.unidade;
+    const valorDe = k => k === 'ultima' ? r.ultima?.preco ?? null : r[k], pedida = p.sugerida ? D.base.ref_preco : m.ref;
+    const escolher = k => muda(noMaterial(lid, tid, a.id, () => ({ ref: k }))), oid = atual;
+    const cartoes = Object.keys(NOME_REF).map(k => {
+      const usada = p.ref === k, sugerida = usada && (p.sugerida || p.desviada), cls = 'ref' + (sugerida ? ' sugestao' : '');
+      if (k === 'manual') {
+        const { campo, erro } = campoVivo(pre + 'manual', { valor: () => achar(lid, tid, a.id)?.preco_manual ?? null, chave: 'orc:' + oid, mostrar: v => v === null ? '' : fmt(v, 2, 4), validar: entre(0, Infinity, 4), dica: '€/' + un, rotulo: `Preço manual de ${a.nome} (€/${un})`,
+          gravar: async v => { guardar(await DB.mudarOrcamento(oid, noMaterial(lid, tid, a.id, x => ({ preco_manual: v, ref: v !== null ? 'manual' : x.ref === 'manual' ? null : x.ref })))); mexido(); } });
+        return el('div', { class: cls, 'aria-pressed': String(usada) }, el('button', { type: 'button', onclick: () => m.preco_manual != null ? escolher('manual') : campo.focus() }, `Manual (€/${un})`), campo, erro);
+      }
+      const v = valorDe(k), notas = [k === 'ultima' && r.ultima && fdata(r.ultima.data), sugerida && (p.sugerida ? 'sugerido' : 'usado')].filter(Boolean).join(' · ');
+      return el('button', { type: 'button', id: pre + k, class: cls, 'aria-pressed': String(usada && !sugerida), disabled: v === null, title: sugerida && p.sugerida ? 'Valor sugerido em Custos Base' : '', onclick: () => escolher(k) },
+        el('span', {}, NOME_REF[k]), el('b', {}, v === null ? '—' : fu(v, un)), el('small', {}, notas));
+    });
+    return el('div', { class: 'campo' }, el('div', { class: 'refs', role: 'group', 'aria-label': 'Preço de ' + a.nome }, cartoes),
+      p.semCusto ? el('div', { class: 'aviso-linha' }, 'Sem compras: escrever o preço manual. Custo incompleto.')
+        : r.ultima?.antiga ? el('div', { class: 'aviso-linha' }, `Sem compras no último ano. Última: ${fdata(r.ultima.data)}.`)
+        : p.desviada && el('div', { class: 'aviso-linha' }, `${NOME_REF[pedida]} sem compras: usa-se ${NOME_REF[p.ref]}.`));
+  }
+  function acoesMaterial(lid, tid, m) {
+    const a = porId(m.material_id);
+    if (a.tipo === 'assembly') return [];
+    const caixaF = el('input', { type: 'checkbox', checked: naImpressao(m, a), onchange: e => muda(noMaterial(lid, tid, a.id, () => ({ na_impressao: e.target.checked }))) });
+    const conta = () => { const x = achar(lid, tid, a.id); return x ? contaMat(x) : { quantidade: 0, gasto: 0 }; };
+    const stock = D.stock.get(a.id) || 0;
+    return [vivo('span', {}, e => { const falta = stock < conta().gasto; e.className = falta ? 'falta' : ''; return `Stock: ${fq(stock, a.unidade)}${falta ? ' — não chega' : ''}`; }),
+      el('span', {}, el('label', { class: 'check' }, caixaF, 'incluir desperdício das falhas'), infoViva(() => { const c = conta();
+        return `Com a taxa de sucesso abaixo de 100 %, parte das impressões falha e gasta material.\nLigado: a quantidade aumenta para cobrir essas falhas (filamento).\nDesligado: conta só a quantidade escrita (parafusos, placas, cabos).${caixaF.checked ? `\nAgora: ${fmt(c.quantidade, 0, 3)} → ${fmt(c.gasto, 0, 3)} ${a.unidade}.` : ''}`; })),
+      m.ref && lnk('repor sugestão', () => muda(noMaterial(lid, tid, a.id, () => ({ ref: null }))))];
+  }
+  const semArtigoMat = (m, tirar) => el('div', { class: 'linhaflex entre' }, el('span', { class: 'nome' }, DESCONHECIDO), tirar);
+  const unidadeMudou = (m, a) => !quantidadeAtual(m, a) && el('div', { class: 'aviso-linha' }, `A unidade base mudou para ${a.unidade}: escrever a quantidade outra vez.`);
+
+  // Id dos campos de um material: pela linha, alternativo e artigo, nunca pela posição (ao redesenhar, o texto por gravar volta ao campo com o mesmo id).
+  const idCampo = (lid, tid, mid) => `m_${lid}_${tid || ''}_${mid}_`;
+  function cartaoMaterial(l) {
+    const o = orc(), a = porId(l.material_id), pre = idCampo(l.id, null, a?.id), tirar = lnk('tirar', () => { trocas.delete(l.id); muda(naLinha(l.id, () => [])); });
+    if (!a) return el('div', { class: 'mat' }, semArtigoMat(l, tirar));
+    const outras = () => [...prefsDe(orc()), ...l.alternativos.map(t => t.artigos[0].material_id)];
+    const mais = botaoEscolha('+ alternativo', 'lnk', 'Selecionar alternativo…', () => candidatos(outras()), comNovo(n => muda(naLinha(l.id, x => {
+      if (x.alternativos.some(t => t.artigos[0].material_id === n.id)) return x;
+      const mesma = unidadesDe(n).includes(x.unidade_registo), u = mesma ? x.unidade_registo : n.unidade;
+      return { ...x, alternativos: [...x.alternativos, { id: uuid(), artigos: [novoMaterial(n, mesma ? x.quantidade_registo : 1, u)] }] };
+    }))), pre + 'mais');
+    const troca = trocas.get(l.id);
+    return el('div', { class: 'mat' },
+      el('div', { class: 'topo' }, el('div', {}, el('div', { class: 'nome' }, a.nome), identidade(a, 'Preferencial')), quantidade(l.id, null, l, pre),
+        vivo('div', { class: 'custo' }, () => [fe(C.custos.linhas.get(l.id) || 0), troca ? el('small', {}, 'com alternativo') : null])),
+      unidadeMudou(l, a), precos(l.id, null, l, pre),
+      el('div', { class: 'meta' }, acoesMaterial(l.id, null, l), mais, tirar),
+      l.alternativos.length > 0 && el('div', { class: 'alts' }, l.alternativos.map(t => cartaoAlternativo(o, l, t))));
+  }
+  function cartaoAlternativo(o, l, t) {
+    const ligado = trocas.get(l.id) === t.id, conjunto = t.artigos.length > 1, nome = nomesDe(t.artigos), unico = porId(t.artigos[0].material_id), pre = idCampo(l.id, t.id, t.artigos[0].material_id);
+    const agora = () => orc()?.materiais.find(x => x.id === l.id), meu = () => agora()?.alternativos.find(x => x.id === t.id);
+    const custo = vivo('div', { class: 'custo' }, () => { if (!meu()) return ''; const c = somaMats(meu().artigos), d = r2(c) - r2(somaMats([agora()])); return [fe(c), el('small', {}, `${d < 0 ? '−' : '+'}${fe(Math.abs(d))}`)]; });
+    const jaPref = !conjunto && o.materiais.some(x => x.material_id === unico?.id), tirar = lnk('tirar alternativo', () => { trocas.delete(l.id); muda(noAlternativo(l.id, t.id, () => [])); });
+    if (!conjunto && !unico) return el('div', { class: 'alt' }, semArtigoMat(t.artigos[0], tirar));
+    const preferir = () => { trocas.delete(l.id); muda(p => p.materiais.some(x => x.material_id === unico.id) ? null : naLinha(l.id, x => {
+      const y = x.alternativos.find(z => z.id === t.id);
+      return y?.artigos.length === 1 ? { id: x.id, ...soMaterial(y.artigos[0]), alternativos: x.alternativos.map(z => z.id === t.id ? { id: z.id, artigos: [soMaterial(x)] } : z) } : x; })(p)); };
+    // Tirar um artigo do conjunto: o seguinte passa a 1.º, desde que não repita outro alternativo nem o preferencial.
+    const tirarArtigo = mid => {
+      const resto = t.artigos.filter(x => x.material_id !== mid), fora = new Set([...l.alternativos.filter(x => x.id !== t.id).map(x => x.artigos[0].material_id), ...(resto.length === 1 ? [l.material_id] : [])]);
+      const cabeca = resto.find(x => !fora.has(x.material_id));
+      if (!cabeca) return recusar(`Não é possível: «${porId(resto[0].material_id)?.nome || '?'}» já está noutro sítio deste material.`);
+      trocas.delete(l.id);
+      muda(noAlternativo(l.id, t.id, x => { const r = x.artigos.filter(y => y.material_id !== mid), c = r.find(y => y.material_id === cabeca.material_id); return c ? [{ ...x, artigos: [c, ...r.filter(y => y !== c)] }] : [x]; }));
+    };
+    const juntar = botaoEscolha('+ juntar artigo', 'lnk', 'Juntar artigo a este alternativo…', () => candidatos(t.artigos.map(x => x.material_id)),
+      comNovo(n => muda(noAlternativo(l.id, t.id, x => [x.artigos.some(y => y.material_id === n.id) ? x : { ...x, artigos: [...x.artigos, novoMaterial(n, 1)] }]))), pre + 'juntar');
+    const verPrecos = (chave, m, p) => [porId(m.material_id).tipo !== 'assembly' && abrirFechar(chave, 'ver preços', 'esconder preços'), (porId(m.material_id).tipo === 'assembly' || abertos.has(chave)) && precos(l.id, t.id, m, p)];
+    const acoes = el('div', { class: 'meta' }, lnk(ligado ? 'voltar ao preferencial' : 'usar neste cálculo', () => { ligado ? trocas.delete(l.id) : trocas.set(l.id, t.id); desenhar(); }, { 'aria-pressed': String(ligado) }),
+      lnk('tornar preferencial', preferir, { disabled: conjunto || jaPref, title: conjunto ? 'Um alternativo com vários artigos não pode ser preferencial.' : jaPref ? 'Já é preferencial noutro material deste orçamento.' : '' }), juntar, tirar);
+    if (!conjunto) return el('div', { class: 'alt' + (ligado ? ' comp' : '') },
+      el('div', { class: 'topo' }, el('div', {}, el('div', { class: 'nome' }, nome), identidade(unico, 'Alternativo')), quantidade(l.id, t.id, t.artigos[0], pre), custo),
+      unidadeMudou(t.artigos[0], unico), el('div', { class: 'meta' }, acoesMaterial(l.id, t.id, t.artigos[0])), ...verPrecos(`p:${t.id}`, t.artigos[0], pre), acoes);
+    return el('div', { class: 'alt conjunto' + (ligado ? ' comp' : '') },
+      el('div', { class: 'topo' }, el('div', {}, el('div', { class: 'nome' }, nome), el('div', { class: 'ident' }, el('em', {}, 'Alternativo'))), el('span'), custo),
+      t.artigos.map(m => { const a = porId(m.material_id), p = idCampo(l.id, t.id, m.material_id), sair = lnk('tirar artigo', () => tirarArtigo(m.material_id));
+        return el('div', { class: 'junto' }, ...(!a ? [semArtigoMat(m, sair)] : [
+          el('div', { class: 'topo' }, el('div', {}, el('div', { class: 'nome' }, a.nome), identidade(a, 'Em conjunto')), quantidade(l.id, t.id, m, p), vivo('div', { class: 'custo' }, () => { const x = achar(l.id, t.id, a.id); return x ? fe(contaMat(x).custo) : ''; })),
+          unidadeMudou(m, a), el('div', { class: 'meta' }, acoesMaterial(l.id, t.id, m), sair), ...verPrecos(`p:${t.id}:${a.id}`, m, p)])); }), acoes);
+  }
+
+  /* ----- página ----- */
+  const temBomDiferente = () => !!C.artigo && !bomIgual(C.orc, D.bom, C.ctx.artigoDe);
+  // Os materiais voltam a ser os da BOM do artigo; os que continuam mantêm a escolha de preço.
+  function reporBom() {
+    if (!confirm('Os materiais do orçamento passam a ser os da BOM do artigo. Continuar?')) return;
+    const id = C.artigo.id; trocas = new Map();
+    muda(o => {
+      const escolhas = new Map(o.materiais.flatMap(l => [l, ...l.alternativos.flatMap(t => t.artigos)]).reverse().map(m => [m.material_id, m]));
+      const com = m => { const e = escolhas.get(m.material_id); return e ? { ...m, ref: e.ref ?? null, preco_manual: e.preco_manual ?? null, na_impressao: e.na_impressao ?? null } : m; };
+      return { materiais: materiaisDaBom(id, D.bom, porId).map(l => ({ ...com(l), alternativos: l.alternativos.map(t => ({ ...t, artigos: t.artigos.map(com) })) })) };
+    });
+  }
+  function avisos() {
+    const o = C.orc, a = C.artigo, l = [], faixa = (texto, ...x) => l.push(el('div', { class: 'aviso linhaflex entre' }, el('span', {}, texto), ...x));
+    if (msgOk) l.push(el('div', { class: 'ok', role: 'status' }, msgOk));
+    if (trocas.size) faixa(`A comparar com ${o.materiais.filter(x => trocas.has(x.id)).map(x => nomesDe(x.alternativos.find(t => t.id === trocas.get(x.id))?.artigos || [])).join(', ')}. O orçamento não muda.`,
+      lnk('voltar ao preferencial', () => { trocas = new Map(); desenhar(); }));
+    if (C.estado === 'rever') faixa(`O custo total era ${fe(o.custo_aplicado || 0)} quando o preço foi aplicado e agora é ${fe(C.totalSemTroca)}. O preço do artigo continua ${a.preco_sugerido === null ? 'vazio' : fe(a.preco_sugerido)}.`);
+    if (a && o.preco_aplicado !== null && a.preco_sugerido !== o.preco_aplicado) faixa(`Preço do artigo diferente do aplicado: ${a.preco_sugerido === null ? 'vazio' : fe(a.preco_sugerido)} no artigo, ${fe(o.preco_aplicado)} aplicado.`);
+    if (temBomDiferente()) faixa('A BOM do artigo é diferente da do orçamento.', lnk('Repor a BOM do artigo', reporBom, { id: 'oReporBom' }));
+    if (o.artigo_id && !a) faixa('O artigo deste orçamento não existe. «Criar Artigo» volta a criá-lo.');
+    if (C.custos.incompleto) faixa(`Custo incompleto: sem preço em ${C.custos.semPreco.join(', ')}.`);
+    if (o.enviado_venda_em) l.push(el('p', { class: 'nota' }, `Enviado para venda em ${fdataTs(o.enviado_venda_em)}`));
+    return l;
+  }
+  function dadosDoArtigo() {
+    const a = C.artigo;
+    if (!a || !doArtigo) return null;
+    const c = camposArtigo(a, { p: 'od', artigos: D.artigos, bom: D.bom, movimentos: doArtigo.movimentos, emOrc: doArtigo.emOrc, G, aoMudar: async coluna => {
+      if (coluna === 'equiv') { try { D.bom = await DB.bomAtiva(); } catch { /* fica a que está */ } }
+      if (atual && artigoDe(orc())?.id === a.id) coluna === 'nome' || coluna === 'equiv' ? atualizar() : desenhar();
+    } });
+    return el('details', { class: 'dados', id: 'oDados', open: dadosAbertos, ontoggle: e => { if (e.target.isConnected) dadosAbertos = e.target.open; } },
+      el('summary', {}, el('b', {}, 'Dados do Artigo'), el('span', {}, a.codigo), el('span', {}, NOME_TIPO[a.tipo]), el('span', {}, 'Unidade base: ' + a.unidade), el('span', {}, a.a_venda ? 'Disponível para venda' : 'Não está à venda'),
+        a.personalizada && el('span', {}, 'Peça personalizada'), !a.ativo && el('span', { class: 'aviso-linha' }, 'Descontinuado')),
+      el('div', {}, el('div', { class: 'grelha3' }, c.linha1), el('div', { class: 'grelha3' }, c.linha2), c.equivalencias,
+        el('span', { class: 'nota' }, 'São os mesmos dados da ficha do artigo: gravam logo e não dependem de «Aplicar ao Artigo».')));
+  }
+  // «repor sugestão» de um campo escrito; senão, a nota de onde vem o valor.
+  const reposicao = (coluna, id, texto = 'repor sugestão', nota = 'Sugestão de Custos Base') => vivo('div', {}, () => orc()[coluna] !== null ? lnk(texto, () => muda(() => ({ [coluna]: null })), { id: id + 'Repor' }) : el('span', { class: 'nota' }, nota));
+  function campoMargem(titulo, id, coluna, custo, dica) {
+    const pct = () => orc()[coluna] ?? D.base[coluna], { campo, erro } = campoOrc(id, coluna, { validar: entre(0, 95, 1), sugestao: () => D.base[coluna], un: '%' });
+    return campoForm(titulo, id, campo, infoViva(dica), erro,
+      vivo('div', { class: 'parcela', id: id + 'Parcela' }, () => { const c = custo(), d = comMargem(c, pct()); return [el('span', {}, fe(c)), el('span', {}, '→'), el('b', {}, fe(d)), el('span', { class: 'nota' }, `+${fe(d - c)}`)]; }),
+      vivo('span', { class: 'nota' }, () => `Markup ${fmt(markup(pct()), 0, 0)} %`), reposicao(coluna, id));
+  }
+  function pagina() {
+    const o = orc(), naTroca = trocas.size > 0, cc = () => C.custos;
+    const passo = (n, titulo, valor, ...f) => el('section', { class: 'passo' }, el('div', { class: 'cabp' }, el('h3', {}, `${n}. ${titulo}`), valor && vivo('b', {}, () => fe(valor()))), ...f.flat());
+    const partes = [['Materiais', 'materiais'], ['Depreciação da Impressora', 'depreciacao'], ['Consumíveis para a Impressora', 'consumiveis'], ['Eletricidade', 'eletricidade'], ['Mão de Obra', 'maoObra'], ['Outros Custos', 'outros']];
+    const nome = !C.artigo && campoOrc('oNome', 'nome', { texto: true, op: { tocar: false }, mostrar: v => v, validar: t => { const v = t.trim(); return !v ? { ok: false, erro: 'O nome é obrigatório.' } : [...v].length > 200 ? { ok: false, erro: 'O nome tem no máximo 200 caracteres.' } : { ok: true, valor: v }; } });
+    const tempo = campoOrc('oTempo', 'impressao_min', { validar: lerTempo, mostrar: mostrarTempo, dica: 'h:min', texto: true });
+    const taxa = campoOrc('oTaxa', 'taxa_sucesso', { validar: entre(1, 100, 1), sugestao: () => D.base.taxa_sucesso, un: '%' });
+    const minutos = (titulo, id, coluna) => { const { campo, erro } = campoOrc(id, coluna, { validar: entre(0, Infinity, 0), un: 'min' }); return campoForm(titulo, id, campo, null, erro); };
+    const final = campoOrc('oFinal', 'preco_final', { validar: entre(0, Infinity, 2), mostrar: v => v === null ? '' : fmt(v, 2, 2), sugestao: () => C.sugerido, un: '€', titulo: 'Preço sugerido' });
+    const maisMat = botaoEscolha('+ Material', 'btn sec', 'Escolher material…', () => candidatos(prefsDe(orc())), comNovo(a => muda(x => x.materiais.some(l => l.material_id === a.id) ? null : { materiais: [...x.materiais, { id: uuid(), ...novoMaterial(a), alternativos: [] }] })), 'oMaisMaterial');
+    const kpi = (titulo, fn, cls = () => '') => el('span', {}, titulo, vivo('b', {}, e => { e.className = cls(); return fn(); }));
+    return [
+      el('div', { class: 'linhaflex entre' }, el('div', { class: 'linhaflex' }, lnk('← orçamentos', irParaLista, { id: 'oVoltar' }), vivo('h3', { class: 'tit', id: 'oTitulo' }, () => nomeDe(orc())), vivo('span', { id: 'oEstado' }, e => { const t = etiqueta(orc(), C.estado); e.className = t.className; return t.textContent; })),
+        el('span', { class: 'nota' }, 'Para 1 unidade · ', el('span', { id: 'oGuardado', 'aria-live': 'polite' }, G.texto()))),
+      el('div', { class: 'erro', id: 'oErroGeral', role: 'alert' }, G.erro()),
+      vivo('div', { class: 'passo', id: 'oAvisos' }, e => { const l = avisos(); e.hidden = !l.length; e.style.display = l.length ? '' : 'none'; return l; }),
+      nome && el('div', { class: 'grelha3' }, campoForm('Nome', 'oNome', nome.campo, null, nome.erro)), dadosDoArtigo(),
+      el('div', { class: 'pagina' }, el('div', { class: 'passos' },
+        passo(1, 'Materiais', () => cc().materiais, el('div', { class: 'erro', id: 'oErroMat', role: 'alert' }, erroMat), el('div', { class: 'passo', id: 'oMateriais' }, o.materiais.map(cartaoMaterial)), el('div', {}, maisMat)),
+        passo(2, 'Impressão', () => cc().depreciacao + cc().consumiveis + cc().eletricidade,
+          el('div', { class: 'detalhe', id: 'oDetalheImp' }, partes.slice(1, 4).map(([t, k]) => el('span', {}, t.replace(' da Impressora', '') + ' ', vivo('b', {}, () => fe(cc()[k])))),
+            el('span', {}, vivo('span', {}, () => `${fmt(cc().horas, 1, 1)} h de impressora`), info('Tempo de impressão ÷ taxa de sucesso: as impressões falhadas também ocupam a impressora.\nInclui as subassemblies com orçamento.\nO filamento conta em Materiais.'))),
+          el('div', { class: 'grelha3' }, campoForm('Tempo de Impressão (h:min)', 'oTempo', tempo.campo, null, tempo.erro), campoForm('Taxa de Sucesso', 'oTaxa', taxa.campo, null, taxa.erro, reposicao('taxa_sucesso', 'oTaxa')))),
+        passo(3, 'Mão de Obra', () => cc().maoObra, el('div', { class: 'grelha3' }, minutos('Preparação', 'oPreparacao', 'preparacao_min'), minutos('Acabamento', 'oAcabamento', 'acabamento_min'), minutos('Montagem', 'oMontagem', 'montagem_min')),
+          el('span', { class: 'nota' }, `${fe(D.base.valor_hora)} por hora. O tempo em que a impressora trabalha sozinha não conta.`)),
+        passo(4, 'Outros Custos', () => cc().outros, el('div', { class: 'passo', id: 'oOutros' }, o.outros.map(outroCusto)), el('div', {}, btn('+ Custo', () => muda(x => ({ outros: [...x.outros, { id: uuid(), descricao: '', valor: 0 }] })), { class: 'btn sec', id: 'oMaisCusto' }))),
+        passo(5, 'Margens e Preço', null, el('div', { class: 'preco' },
+          el('div', { class: 'grelha3 inteiro' },
+            campoMargem('Margem dos Materiais', 'oMargemMat', 'margem_materiais', () => cc().materiais, () => `Aplica-se a ${fe(cc().materiais)}:\n${orc().materiais.map(l => `• ${nomesDe(materiaisDaLinha(l, trocas))}: ${fe(cc().linhas.get(l.id) || 0)}`).join('\n')}`),
+            campoMargem('Margem da Impressão e Outros', 'oMargemImp', 'margem_impressao', () => impressaoEOutros(cc()), () => `Aplica-se a ${fe(impressaoEOutros(cc()))}:\n${[1, 2, 3, 5].map(i => `• ${partes[i][0]}: ${fe(cc()[partes[i][1]])}`).join('\n')}`),
+            campoMargem('Margem da Mão de Obra', 'oMargemMo', 'margem_mao_obra', () => cc().maoObra, () => `Aplica-se a ${fe(cc().maoObra)}: ${fmt(cc().minutos, 0, 0)} min de preparação, acabamento e montagem, a ${fe(D.base.valor_hora)} por hora.`)),
+          el('div', { class: 'campo' }, el('span', { class: 'rot' }, 'Preço Sugerido'), vivo('div', { class: 'grande', id: 'oSugerido' }, () => fe(C.sugerido))),
+          campoForm('Preço Final', 'oFinal', final.campo, null, final.erro, reposicao('preco_final', 'oFinal', 'usar o preço sugerido', 'Vazio usa o preço sugerido')),
+          el('div', { class: 'kpis inteiro', id: 'oMargens' }, kpi('Margem do Orçamento', () => fp(C.margemFinal), () => C.margemFinal < 0 ? 'mau' : ''), kpi('Margem Bruta do Produto prevista', () => fp(margemPct(C.final, C.componentes))),
+            C.artigo && kpi('Preço atual do artigo', () => C.artigo.preco_sugerido === null ? '—' : fe(C.artigo.preco_sugerido)), C.artigo && kpi('Margem com o preço atual do artigo', () => fp(margemPct(C.artigo.preco_sugerido, cc().total)))),
+          vivo('div', { class: 'aviso-linha inteiro', id: 'oAbaixo' }, () => C.final < r2(cc().total) ? 'Preço abaixo do custo total.' : '')),
+          el('div', { class: 'linhaflex' }, C.artigo ? btn('Aplicar ao Artigo', aplicar, { id: 'oAplicar', disabled: naTroca })
+            : [btn('Criar Artigo', criarArtigo, { id: 'oCriar', disabled: naTroca || !o.materiais.length }), btn('Passar a Venda', passarAVenda, { id: 'oVender', class: 'btn sec', disabled: naTroca })],
+            naTroca && el('span', { class: 'nota' }, 'Desativado durante a comparação.')))),
+      el('aside', { class: 'resumo', id: 'oResumo' }, el('h3', {}, 'Resumo'),
+        vivo('div', { class: 'barra', 'aria-hidden': 'true' }, () => partes.map(([, k], i) => el('i', { style: `width:${cc().total ? cc()[k] / cc().total * 100 : 0}%;background:var(--o${i + 1})` }))),
+        partes.map(([t, k], i) => el('div', { class: 'parc' }, el('i', { style: `background:var(--o${i + 1})` }), t, vivo('b', {}, () => fe(cc()[k])))),
+        el('div', { class: 'total' }, el('span', {}, 'Custo Total'), vivo('span', { id: 'oTotal' }, () => fe(cc().total))),
+        el('div', { class: 'total' }, el('span', {}, 'Preço Final'), vivo('span', {}, e => { e.className = orc().preco_final === null ? 'sugestao' : ''; return fe(C.final); })),
+        vivo('div', { class: 'aviso-linha' }, () => cc().soMateriais.length ? `Só materiais, sem orçamento: ${cc().soMateriais.join(', ')}.` : ''),
+        el('span', { class: 'nota' }, 'Só uma base para definir o preço. Impressora, eletricidade e mão de obra não entram na venda nem no Painel.')))];
+  }
+  function outroCusto(x) {
+    const oid = atual, este = () => orc(oid).outros.find(y => y.id === x.id), mudar = f => o => o.outros.some(y => y.id === x.id) ? { outros: o.outros.flatMap(y => y.id === x.id ? f(y) : [y]) } : null;
+    const c = (id, k, op) => campoVivo(id + x.id, { chave: 'orc:' + oid, valor: () => este()?.[k] ?? x[k], gravar: async v => { guardar(await DB.mudarOrcamento(oid, mudar(y => [{ ...y, [k]: v }]))); mexido(); }, ...op });
+    const d = c('od_', 'descricao', { texto: true, mostrar: v => v || '', validar: t => ({ ok: true, valor: t.trim() }), dica: 'Descrição', rotulo: 'Descrição do custo' });
+    const v = c('ov_', 'valor', { mostrar: n => fmt(n || 0, 2, 2), validar: entre(0, Infinity, 2, false), un: '€', rotulo: 'Valor do custo' });
+    return el('div', { class: 'outro' }, el('div', {}, d.campo, d.erro), el('div', {}, v.campo, v.erro), lnk('tirar', () => muda(mudar(() => []))));
+  }
+
+  /* ----- depois do orçamento ----- */
+  // Espera pelas gravações em curso e relê tudo: os pop-ups partem sempre dos dados mais recentes. false = não foi possível.
+  async function preparar() {
+    try { await G.esperar(); D = await ler(true); await lerDoArtigo(); } catch (e) { G.falhou(msgErroGravar(e, NAO_CARREGOU)); return false; }
+    if (!orc() || !visivel()) return false;
+    trocas = new Map(); msgOk = ''; desenhar(); return true;
+  }
+  // Porque é que estes materiais não podem ir para a BOM de `pai` (ou para uma venda, sem `pai`); '' = podem.
+  function recusa(o, pai, d) {
+    const ver = new Map(d.artigos.map(a => [a.id, a])), prefs = o.materiais.map(l => l.material_id);
+    for (const m of o.materiais.flatMap(l => [l, ...(pai ? l.alternativos.flatMap(t => t.artigos) : [])])) {
+      const a = ver.get(m.material_id);
+      if (!a) return 'Há um material que já não existe: tirar do orçamento.';
+      if (soEntradas(a.tipo)) return `«${a.nome}» é agora ${NOME_TIPO[a.tipo]}: não pode ser material. Tirar do orçamento.`;
+      if (!quantidadeAtual(m, a)) return `A unidade base de «${a.nome}» mudou: escrever a quantidade outra vez.`;
+      if (pai && criaCiclo(pai.id, a.id, d.bom, id => ver.get(id))) return `Não é possível: «${pai.nome}» já faz parte de «${a.nome}».`;
+      if (prefs.filter(id => id === a.id).length > 1) return `«${a.nome}» está repetido nos materiais.`;
+    }
+    return '';
+  }
+  // Os materiais com as quantidades de hoje (a equivalência pode ter mudado), sem falhas.
+  const paraBom = (o, d) => { const q = m => ({ ...m, ...quantidadeAtual(m, d.artigos.find(a => a.id === m.material_id)) }); return o.materiais.map(l => ({ ...q(l), alternativos: l.alternativos.map(t => ({ ...t, artigos: t.artigos.map(q) })) })); };
+  const avisoIncompleto = r => r.custos.incompleto && el('div', { class: 'aviso' }, `Custo incompleto: sem preço em ${r.custos.semPreco.join(', ')}.`);
+  // Marca o orçamento: preço e custo quando o preço foi aplicado (ou já era igual); «Aplicado» só com BOM e preço iguais.
+  async function marcarAplicado(o, r, artigoId, comPreco) {
+    const [artigos, bom] = await Promise.all([DB.listarArtigos(), DB.bomAtiva()]), a = artigos.find(x => x.id === artigoId);
+    const igual = a?.preco_sugerido === r.final && bomIgual({ ...o, artigo_id: artigoId }, bom, id => artigos.find(x => x.id === id)), agora = new Date().toISOString();
+    await DB.mudarOrcamento(o.id, f => ({ ...(comPreco || igual ? { preco_aplicado: r.final, custo_aplicado: r.custos.total } : {}), ...(igual && f.alterado_em === o.alterado_em ? { aplicado_em: agora > f.alterado_em ? agora : f.alterado_em } : {}) }), { tocar: false });
+  }
+  // Corre a gravação de um pop-up: bloqueia o botão, mostra o erro e deixa repetir.
+  async function correr(botao, erro, fn, mensagem) {
+    erro.textContent = ''; botao.disabled = true;
+    try { await fn(); }
+    catch (e) {
+      erro.textContent = e?.texto || (e?.code === '23505' ? NOME_REPETIDO : msgErroGravar(e, NAO_GUARDOU)); botao.disabled = false;
+      try { D = await ler(); await lerDoArtigo(); desenhar(); } catch { /* fica o que está */ }
+      return;
+    }
+    fecharDlg(); await abrir(); msgOk = mensagem(); atualizar(); window.scrollTo(0, 0);
+  }
+  // Com o pop-up aberto, outro aparelho pode ter mudado o orçamento ou um preço: não se grava o que já não é o que se vê.
+  function conferir(o, r, d) {
+    const f = d.orcs.find(x => x.id === o.id), x = f && resumir(f, d);
+    if (!f || f.alterado_em !== o.alterado_em || x.final !== r.final || r2(x.custos.total) !== r2(r.custos.total)) parar('O orçamento mudou entretanto. Fechar e voltar a abrir para ver os valores novos.');
+  }
+  const parar = texto => { throw Object.assign(new Error(texto), { texto }); };
+
+  // Linhas da BOM para comparar: chave → { nome, texto, q }.
+  function linhasBom(materiais) {
+    const m = new Map(), um = x => { const a = porId(x.material_id), q = a && quantidadeAtual(x, a); return { nome: a?.nome || DESCONHECIDO, texto: q ? fq(q.quantidade_registo, q.unidade_registo) : '?', q: q?.quantidade }; };
+    for (const l of materiais) {
+      m.set(l.material_id, um(l));
+      for (const t of l.alternativos) { const as = [...t.artigos].sort((x, y) => x.material_id < y.material_id ? -1 : 1), p = as.map(um); m.set(l.material_id + '|' + as.map(x => x.material_id).join('+'), { nome: `Alternativo de ${um(l).nome}: ${p.map(x => x.nome).join(' + ')}`, texto: p.map(x => x.texto).join(' + '), q: p.map(x => x.q).join('+') }); }
+    }
+    return m;
+  }
+  async function aplicar() {
+    if (!await preparar()) return;
+    const o = orc(), r = C, a = C.artigo;
+    if (!a) return;
+    const antes = linhasBom(materiaisDaBom(a.id, D.bom, porId)), depois = linhasBom(o.materiais), preco = a.preco_sugerido;
+    const caixaBom = el('input', { type: 'checkbox', id: 'apBom', checked: true }), caixaPreco = el('input', { type: 'checkbox', id: 'apPreco', checked: !r.custos.incompleto }), erro = el('div', { class: 'erro', role: 'alert' });
+    const linha = (nome, x, y, muda) => [el('span', {}, nome), el('span', {}, x), el('span', {}, '→'), el('span', { class: muda ? 'novo' : '' }, y)];
+    const ok = btn('Aplicar', () => {
+      const comBom = caixaBom.checked, comPreco = caixaPreco.checked;
+      if (!comBom && !comPreco) return void (erro.textContent = 'Escolher a BOM, o preço ou os dois.');
+      return correr(ok, erro, async () => {
+        const d = await ler(true), porque = comBom ? recusa(o, a, d) : '';
+        conferir(o, r, d);
+        if (porque) parar(porque);
+        if (comBom) await DB.aplicarBom(a.id, paraBom(o, d));
+        if (comPreco) await DB.atualizarArtigo(a.id, { preco_sugerido: r.final });
+        await marcarAplicado(o, r, a.id, comPreco);
+      }, () => comBom && comPreco ? 'Aplicado ao artigo.' : comBom ? 'BOM aplicada ao artigo.' : 'Preço aplicado ao artigo.');
+    }, { id: 'apOk' });
+    dialogo('dlg-aplicar', `Aplicar a «${a.nome}»`, avisoIncompleto(r),
+      el('label', { class: 'check' }, caixaBom, el('b', {}, 'BOM')), el('div', { class: 'dif', id: 'apDifBom' }, [...new Set([...antes.keys(), ...depois.keys()])].flatMap(k => { const x = antes.get(k), y = depois.get(k); return linha((x || y).nome, x?.texto || '—', y?.texto || '—', x?.q !== y?.q); })),
+      el('label', { class: 'check' }, caixaPreco, el('b', {}, 'Preço sugerido')), el('div', { class: 'dif', id: 'apDifPreco' }, linha('Preço do artigo', preco === null ? '—' : fe(preco), fe(r.final), preco !== r.final)),
+      el('p', { class: 'nota' }, 'Quantidades sem falhas de impressão. As vendas já gravadas não mudam.' + (a.a_venda ? '' : ' O artigo continua fora da venda.')), erro, el('div', { class: 'acoes-form' }, ok, cancelar()));
+  }
+  async function criarArtigo() {
+    if (!await preparar()) return;
+    const o = orc(), r = C, id = o.artigo_id || uuid();      // id fixo, gravado primeiro no orçamento: repetir (mesmo mais tarde) não deixa artigos soltos
+    let unidade = 'un';
+    const nome = el('input', { id: 'cNome', autocomplete: 'off', value: o.nome }), venda = el('input', { type: 'checkbox', id: 'cVenda', checked: true }), pers = el('input', { type: 'checkbox', id: 'cPers' }), erro = el('div', { class: 'erro', role: 'alert' });
+    const ok = btn('Criar', () => {
+      const n = nome.value.trim();
+      if (!n) return void (erro.textContent = 'O nome é obrigatório.');
+      return correr(ok, erro, async () => {
+        const d = await ler(true), feito = d.artigos.some(a => a.id === id), porque = recusa(o, { id, nome: n }, d);
+        if (d.artigos.some(a => a.id !== id && chaveNome(a.nome) === chaveNome(n))) parar(NOME_REPETIDO);
+        if (porque) parar(porque);
+        conferir(o, r, d);
+        const campos = { nome: n, unidade, a_venda: venda.checked, personalizada: pers.checked, preco_sugerido: r.final };
+        await DB.mudarOrcamento(o.id, () => ({ artigo_id: id, nome: n }), { tocar: false });
+        if (feito) await DB.atualizarArtigo(id, campos); else await DB.criarArtigo({ id, tipo: 'assembly', ...campos });      // já ligado: se a BOM falhar, «Aplicar ao Artigo» completa
+        await DB.aplicarBom(id, paraBom(o, d));
+        await marcarAplicado(o, r, id, true);
+      }, () => 'Artigo criado, com a BOM e o preço.');
+    }, { id: 'cOk' });
+    dialogo('dlg-criar', 'Criar Artigo', avisoIncompleto(r), campoForm('Nome', 'cNome', nome),
+      campoForm('Unidade base', 'cUnidade', escolhaLista({ id: 'cUnidade', rotulo: 'Unidade base', valor: unidade, opcoes: UNIDADES_TODAS.map(u => [u, u]), ok: v => { unidade = v; } })),
+      el('label', { class: 'check' }, venda, 'Disponível para venda'), el('label', { class: 'check' }, pers, 'Peça personalizada'),
+      el('p', { class: 'nota' }, `Assembly com ${o.materiais.length} ${o.materiais.length === 1 ? 'material' : 'materiais'} na BOM e preço de ${fe(r.final)}.`), erro, el('div', { class: 'acoes-form' }, ok, cancelar()));
+  }
+  // Peça única: Nova venda com uma linha da peça personalizada e os materiais como extras. A venda segue as regras dela.
+  let aPassar = false;      // do 1.º clique até à venda: preparar() redesenha o botão, por isso não chega desativá-lo
+  async function passarAVenda() {
+    if (aPassar) return;
+    aPassar = true;
+    try { await escolherEPassar(); } finally { aPassar = false; }
+  }
+  async function escolherEPassar() {
+    if (!await preparar()) return;
+    const o = orc(), r = C, porque = recusa(o, null, D);
+    const pecas = D.artigos.filter(a => a.tipo === 'assembly' && a.personalizada && a.ativo && a.a_venda && !linhasDe(D.bom, a.id).length).sort((x, y) => x.nome.localeCompare(y.nome, 'pt'));
+    const fechar = el('div', { class: 'acoes-form' }, btn('Fechar', fecharDlg));
+    if (porque) return void dialogo('dlg-vender', 'Passar a Venda', el('p', { class: 'aviso' }, porque), fechar);
+    if (!pecas.length) return void dialogo('dlg-vender', 'Passar a Venda', el('p', {}, 'Não há nenhuma peça personalizada para vender. Em Artigos, criar uma assembly sem BOM, com «Disponível para venda» e «Peça personalizada» ligadas.'), fechar);
+    const enviar = async artigoId => {
+      if (Vendas.aGravar()) { msgOk = 'A acabar de gravar a venda anterior…'; atualizar(); await Vendas.esperar(); msgOk = ''; }      // ao acabar, a Nova venda limpa o carrinho
+      const extras = consumosOrcamento(o, r.ctx).map(x => ({ ...x, unidade_registo: porId(x.material_id).unidade, quantidade_registo: x.quantidade }));
+      await DB.gravarOrcamento(o.id, { enviado_venda_em: new Date().toISOString() }, { tocar: false });
+      fecharDlg(); Vendas.receber({ artigoId, descricao: o.nome, preco: r.final, extras });
+      await mostrarApp('Vendas', 'Nova venda');
+    };
+    if (pecas.length === 1 && !r.custos.incompleto) { try { await enviar(pecas[0].id); } catch (e) { G.falhou(msgErroGravar(e, NAO_GUARDOU)); } return; }
+    let peca = pecas.length === 1 ? pecas[0].id : null;
+    const erro = el('div', { class: 'erro', role: 'alert' });
+    const ok = btn('Passar a Venda', async () => {
+      if (!peca) return void (erro.textContent = 'Escolher a peça personalizada.');
+      ok.disabled = true;
+      try { await enviar(peca); } catch (e) { erro.textContent = msgErroGravar(e, NAO_GUARDOU); ok.disabled = false; }
+    }, { id: 'pvOk' });
+    dialogo('dlg-vender', 'Passar a Venda', avisoIncompleto(r), campoForm('Peça personalizada', 'pvPeca', escolhaLista({ id: 'pvPeca', rotulo: 'Peça personalizada', valor: peca, dica: 'Nome ou código', opcoes: pecas.map(a => [a.id, `${a.codigo} ${a.nome}`]), ok: v => { peca = v; erro.textContent = ''; } })),
+      erro, el('div', { class: 'acoes-form' }, ok, cancelar()));
+  }
+
+  /* ----- desenhar e abrir ----- */
+  function calcular() {
+    const o = atual && orc();
+    if (!o) { C = null; return; }
+    for (const [lid, tid] of trocas) if (!o.materiais.some(l => l.id === lid && l.alternativos.some(t => t.id === tid))) trocas.delete(lid);
+    const ctx = contexto(D, trocas), r = resumir(o, D, ctx);
+    C = { ...r, ctx, taxa: (o.taxa_sucesso ?? D.base.taxa_sucesso) / 100, componentes: custoComponentes(o, ctx), margemFinal: margemPct(r.final, r.custos.total),
+      totalSemTroca: trocas.size ? custosOrcamento(o, { ...ctx, trocas: null }).total : r.custos.total };
+  }
+  // O que obriga a redesenhar (o resto recalcula-se no sítio): vista, artigo e a estrutura dos materiais e custos, sem as quantidades.
+  const formaAtual = () => { const o = atual && orc(), m = x => [x.material_id, x.unidade_base, x.unidade_registo, x.ref, x.preco_manual, x.na_impressao];
+    return JSON.stringify([vista, atual, o && [o.artigo_id, o.materiais.map(l => [l.id, m(l), l.alternativos.map(t => [t.id, t.artigos.map(m)])]), o.outros.map(x => x.id)], [...trocas]]); };
+  function atualizar() {
+    if (!D || !visivel()) return;
+    if (formaAtual() !== forma || (!atual && vista === 'lista')) return desenhar();
+    calcular(); vivos.forEach(f => f());
+  }
+  const mexido = () => { msgOk = ''; atualizar(); };
+  function irParaLista() { atual = null; vista = 'lista'; doArtigo = null; trocas = new Map(); msgOk = ''; erroMat = ''; desenhar(); window.scrollTo(0, 0); }
+  // Redesenha tudo, mantendo a posição, o campo com foco e o que lá estiver por gravar.
+  function desenhar() {
+    if (!D || !visivel()) return;
+    if (atual && !orc()) atual = null;
+    const ativo = document.activeElement, foco = ativo && caixa().contains(ativo) && ativo.id ? { id: ativo.id, aberta: ativo.getAttribute('aria-expanded') === 'true', texto: ativo.sujo?.() || ativo.getAttribute('role') === 'combobox' ? ativo.value : null } : null, y = window.scrollY;
+    vivos = []; calcular(); forma = formaAtual();
+    $('oVistas').replaceChildren(...[['lista', 'Orçamentos'], ['base', 'Custos Base']].map(([v, t]) => el('button', { type: 'button', 'aria-pressed': String(v === vista), onclick: () => { if (v === 'lista') return irParaLista(); vista = v; atual = null; desenhar(); window.scrollTo(0, 0); } }, t)));
+    caixa().replaceChildren(...(vista === 'base' ? custosBase() : atual ? pagina() : lista()).filter(Boolean));
+    window.scrollTo(0, y);
+    if (foco?.id.endsWith(PROCURA) && !document.querySelector('dialog[open]')) $(foco.id.slice(0, -PROCURA.length))?.click();
+    const novoFoco = foco && $(foco.id);
+    if (novoFoco && !novoFoco.disabled && !document.querySelector('dialog[open]')) {
+      novoFoco.focus({ preventScroll: true });
+      const lista = novoFoco.getAttribute('role') === 'combobox';
+      if (lista && !foco.aberta) novoFoco.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      else if (foco.texto !== null && foco.texto !== novoFoco.value) { novoFoco.value = foco.texto; if (lista) novoFoco.dispatchEvent(new Event('input')); }
+    }
+  }
+  async function abrir() {
+    const n = ++carga;
+    if (!D) caixa().replaceChildren(el('p', { class: 'vazio' }, 'A carregar…'));
+    let d;
+    try { d = await ler(); } catch { if (n === carga && visivel()) { D = null; caixa().replaceChildren(el('p', { class: 'aviso' }, NAO_CARREGOU)); } return; }
+    if (n !== carga) return;
+    D = d;
+    if (atual && !orc()) atual = null;
+    try { await lerDoArtigo(); } catch { doArtigo = null; }
+    if (n === carga) desenhar();
+  }
+  async function abrirOrcamento(id) {
+    atual = id; vista = 'lista'; trocas = new Map(); abertos.clear(); msgOk = ''; erroMat = ''; dadosAbertos = true; G.limparErro();
+    await (visivel() ? abrir() : mostrarApp('Artigos e BOM', 'Orçamentos'));
+    window.scrollTo(0, 0);
+  }
+  // Abre o orçamento de uma assembly; se não existir, cria-o com os materiais da BOM. Um arquivado volta à lista.
+  async function abrirDoArtigo(artigoId) {
+    const procurar = async () => (await DB.listarOrcamentos()).find(x => x.artigo_id === artigoId);
+    let o = await procurar();
+    if (!o) {
+      const [artigos, bom] = await Promise.all([DB.listarArtigos(), DB.bomAtiva()]), de = id => artigos.find(a => a.id === id);
+      try { o = await DB.criarOrcamento({ nome: de(artigoId).nome, artigo_id: artigoId, materiais: materiaisDaBom(artigoId, bom, de) }); }
+      catch (e) { if (e?.code !== '23505' || !(o = await procurar())) throw e; }      // criado entretanto noutro aparelho
+    }
+    if (o.arquivado) await DB.gravarOrcamento(o.id, { arquivado: false }, { tocar: false });
+    await abrirOrcamento(o.id);
+  }
+  async function resumoDoArtigo(artigoId) {
+    const d = await ler(), o = d.orcs.find(x => x.artigo_id === artigoId && !x.arquivado);
+    return o ? resumir(o, d) : null;
+  }
+
+  return { abrir, abrirDoArtigo, resumoDoArtigo };
 })();
 
 /* ---------- Entradas ---------- */
@@ -3282,6 +4165,41 @@ function escolhaArtigo(rotuloTxt, opcoes, aoEscolher, { aoEscrever = null, id, v
     else if (e.key === 'Escape' && !ul.hidden) { e.preventDefault(); limpar(); fechar(); }
   });
   return el('div', { class: 'escolha' }, inp, ul);
+}
+
+// Escolha de uma lista pequena (unidade, tipo, referência…) em que também se pode escrever: mostra o valor atual, filtra ao
+// escrever; setas e Enter, ou clique; Esc fecha. opcoes = [[valor, texto]]. O elemento tem por(v): mostrar outro valor.
+function escolhaLista({ id, rotulo, opcoes, valor = null, dica = '', fixa = false, ok }) {
+  const idLista = 'lista' + (++nSeletor), texto = v => (opcoes.find(o => o[0] === v) || [])[1] || '';
+  const ul = el('ul', { id: idLista, role: 'listbox', 'aria-label': rotulo, hidden: true });
+  const inp = el('input', { type: 'text', id, value: texto(valor), placeholder: dica, autocomplete: 'off', disabled: fixa, role: 'combobox', 'aria-label': rotulo,
+    'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': idLista });
+  let vistas = [], ativa = 0;
+  const fechar = () => { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
+  const marcar = i => { ativa = i; [...ul.children].forEach((li, k) => li.setAttribute('aria-selected', String(k === i)));
+    if (vistas.length) { inp.setAttribute('aria-activedescendant', ul.children[i].id); const li = ul.children[i];      // desloca só a lista, nunca a página
+      if (li.offsetTop < ul.scrollTop) ul.scrollTop = li.offsetTop; else if (li.offsetTop + li.offsetHeight > ul.scrollTop + ul.clientHeight) ul.scrollTop = li.offsetTop + li.offsetHeight - ul.clientHeight; } };
+  const tomar = o => { if (!o) return; const mudou = o[0] !== valor; valor = o[0]; inp.value = o[1]; fechar(); if (mudou) ok(valor); };
+  const abrir = t => {
+    const ps = paraProcurar(t).split(/\s+/).filter(Boolean);
+    vistas = opcoes.filter(o => { const c = paraProcurar(o[1]); return ps.every(p => c.includes(p)); });
+    ul.replaceChildren(...(vistas.length ? vistas.map((o, i) => el('li', { id: `${idLista}-${i}`, role: 'option', onclick: () => tomar(o) }, o[1])) : [el('li', { class: 'vazio' }, 'Nada encontrado.')]));
+    ul.hidden = false; inp.setAttribute('aria-expanded', 'true');
+    if (vistas.length) marcar(Math.max(0, ps.length ? 0 : vistas.findIndex(o => o[0] === valor)));
+  };
+  ul.addEventListener('mousedown', e => e.preventDefault());
+  inp.addEventListener('focus', () => { inp.select(); abrir(''); });
+  inp.addEventListener('click', () => { if (ul.hidden) abrir(''); });
+  inp.addEventListener('input', () => abrir(inp.value));
+  inp.addEventListener('blur', () => { fechar(); inp.value = texto(valor); });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (ul.hidden) return abrir(''); if (vistas.length) marcar((ativa + (e.key === 'ArrowDown' ? 1 : -1) + vistas.length) % vistas.length); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (!ul.hidden) tomar(vistas[ativa]); }
+    else if (e.key === 'Escape' && !ul.hidden) { e.preventDefault(); e.stopPropagation(); fechar(); inp.value = texto(valor); }
+  });
+  const caixa = el('div', { class: 'escolha' }, inp, ul);
+  caixa.por = v => { valor = v; inp.value = texto(v); };
+  return caixa;
 }
 
 /* ---------- filtros dos históricos (Vendas e Entradas) ---------- */
@@ -4144,6 +5062,8 @@ window.Vendas = (() => {
   let artigos = [], bom = { linhas: [], alternativas: [] }, mov = { entradas: [], acertos: [], consumos: [] }, entradas = [], vendedores = [];
   let stockBase = new Map(), carrinho = [], f = null, fim = null, msgOk = '', emEdicao = null, carga = 0;
   let vendaId = null, falhou = false, aGravar = false, gravacao = 0;      // gravacao = ficha da gravação em curso (como `carga`)
+  let emCurso = null, okPorVer = '';      // gravação em curso; mensagem de uma venda gravada com outro ecrã à vista
+  let pedido = null;      // peça vinda de um orçamento, a juntar ao carrinho quando a Nova venda abrir
   let motivoFalha = '', reposto = false;      // motivoFalha = conflito ou ficheiro danificado na última gravação falhada
   let corr = null, ultimas = [], erroUltimas = '';      // corr = { vendaId, data, vendedor, completa, devolve: Map material → consumos válidos desta venda }
   const dlgs = {};
@@ -4176,7 +5096,7 @@ window.Vendas = (() => {
     return lotes.filter(l => !l.anulada && l.data <= ate && (!l.fechado || daVenda.has(l.id)));
   }
   const alterada = () => !!corr && retrato() !== corr.retrato;
-  function limpar() { carrinho = []; f = formVazio(); fim = fimVazio(); msgOk = ''; emEdicao = null; vendaId = null; falhou = false; motivoFalha = ''; corr = null; gravacao++; aGravar = false; }      // sair/limpar invalida a gravação em curso
+  function limpar() { carrinho = []; f = formVazio(); fim = fimVazio(); msgOk = ''; emEdicao = null; vendaId = null; falhou = false; motivoFalha = ''; corr = null; pedido = null; gravacao++; aGravar = false; }      // sair/limpar invalida a gravação em curso
   limpar();
   const caixa = () => $('ecraVendas');
   const colgroup = cols => el('colgroup', {}, cols.map(c => el('col', c ? { style: `width:${c}` } : {})));
@@ -4676,10 +5596,10 @@ window.Vendas = (() => {
     const erro = el('div', { class: 'erro', role: 'alert', id: 'vErro' });
     const avDesc = el('div', { class: 'aviso-linha', role: 'status', id: 'vDescAcima' });
     const ok = el('div', { class: 'ok', role: 'status', id: 'vOk' }, msgOk);
-    const btn = el('button', { class: 'btn', type: 'button', id: 'vGravar', disabled: aGravar, onclick: () => gravar(erro, ok, btn) }, corr ? 'Gravar correção' : 'Gravar venda');
+    const btn = el('button', { class: 'btn', type: 'button', id: 'vGravar', disabled: aGravar, onclick: () => { emCurso = gravar(erro, ok, btn); } }, corr ? 'Gravar correção' : 'Gravar venda');
     const falha = falhou ? el('div', { class: 'aviso falha', role: 'alert', id: 'vFalha' }, el('span', {}, corr?.completa ? 'A correção não ficou gravada; a venda mantém-se como estava. ' : 'A venda não ficou gravada por completo. '),
       motivoFalha ? el('span', {}, motivoFalha + ' ') : null,
-      el('button', { class: 'btn', type: 'button', id: 'vTentar', disabled: aGravar, onclick: () => gravar(erro, ok, btn) }, 'Tentar novamente')) : null;
+      el('button', { class: 'btn', type: 'button', id: 'vTentar', disabled: aGravar, onclick: () => { emCurso = gravar(erro, ok, btn); } }, 'Tentar novamente')) : null;
     const atualizar = () => {
       const e = erroFim(); erro.textContent = e;
       luc.classList.remove('alvo');
@@ -4963,6 +5883,7 @@ window.Vendas = (() => {
       if (tk !== gravacao) return;      // o utilizador saiu entretanto: a venda ficou gravada, o estado atual não se toca
       limpar(); msgOk = (correcao ? 'Correção gravada.' : 'Venda gravada.') + (fechados.length ? ` Lote ${fechados.join(', ')} fechado.` : '')
         + (reabertos.length ? ` Lote ${reabertos.join(', ')} reaberto.` : '') + (jaFechados.length ? ` O lote ${jaFechados.join(', ')} já estava fechado ou foi anulado: confirmar em Entradas › Lotes de usados.` : '') + (falhas.length ? ` Não foi possível atualizar o lote ${falhas.join(', ')}: fazê-lo em Entradas › Lotes de usados.` : '');
+      if (naoVisivel()) okPorVer = msgOk;
       try { lotes = await DB.listarLotesUsados(); } catch {}
       const tk2 = gravacao;
       try { mov = await DB.movimentosStock(); stockBase = calcularStock(mov); } catch {}
@@ -4995,15 +5916,22 @@ window.Vendas = (() => {
     if (sub === 'Histórico') return abrirHistorico();
     if (sub !== 'Nova venda') return;
     const n = ++carga;
-    if (!carrinho.length && !corr) { f = formVazio(); fim = fimVazio(); msgOk = ''; }      // entrada nova; com carrinho mantém-se o que já está
+    if (!carrinho.length && !corr) { f = formVazio(); fim = fimVazio(); msgOk = okPorVer; }      // entrada nova; com carrinho mantém-se o que já está
     caixa().replaceChildren(el('p', { class: 'vazio' }, 'A carregar…'));
+    okPorVer = '';
     let novo;
     try { novo = await Promise.all([DB.listarArtigos(), DB.bomAtiva(), DB.movimentosStock(), DB.entradasParaCusto(), gestor() ? DB.vendedoresConhecidos().catch(() => []) : [], DB.listarLotesUsados(), carregarUltimas(false)]); }
     catch { if (n === carga && !naoVisivel()) caixa().replaceChildren(el('p', { class: 'aviso' }, NAO_CARREGOU)); return; }
     if (n !== carga || naoVisivel()) return;
     [artigos, bom, mov, entradas, vendedores, lotes] = novo;
     stockBase = calcularStock(mov);
-    if (reposto) { reposto = false; religarArtigos(); }
+    reposto = false; religarArtigos();
+    if (pedido) {
+      const a = porId(pedido.artigoId);
+      if (a) { carrinho.push({ chave: uuid(), artigo: a.id, unidade: a.unidade, quantidadeRegisto: 1, precoRegisto: pedido.preco, nos: [], extras: pedido.extras, descricao: pedido.descricao, consumosGravados: null });
+        msgOk = (msgOk ? msgOk + ' ' : '') + 'Peça junta ao carrinho. Os materiais são para 1 unidade: se a quantidade mudar, rever em «alterar BOM».'; }
+      pedido = null;
+    }
     desenharNova();
   }
 
@@ -5024,13 +5952,20 @@ window.Vendas = (() => {
     reposto = true;
   }
   // As árvores da BOM das linhas trazem cópias dos artigos: voltam a apontar para os artigos carregados.
+  // Uma linha cujo artigo já não existe ou mudou de unidade (feito em Artigos com o carrinho por gravar) sai do carrinho, com aviso.
   function religarArtigos() {
+    const vale = l => l.loteUsado || (porId(l.artigo) && unidadesDe(porId(l.artigo)).includes(l.unidade)), fora = corr ? [] : carrinho.filter(l => !vale(l));
+    if (fora.length) { carrinho = carrinho.filter(l => !fora.includes(l)); carrinho.forEach(l => { if (!carrinho.some(x => x.chave === l.variante_de)) l.variante_de = null; }); msgOk = `Fora do carrinho, por a unidade ter mudado: ${fora.map(l => porId(l.artigo)?.nome || '?').join(', ')}.`; }
+    if (f.art && !(porId(f.art) && unidadesDe(porId(f.art)).includes(f.unidade))) f = formVazio();
     const descer = nos => (nos || []).forEach(no => { (no.opcoes || []).flatMap(o => [o, ...(o.juntos || [])]).forEach(o => { if (o.artigo) o.artigo = porId(o.artigo.id) || o.artigo; });
       if (no.juntoDe) no.juntoDe = porId(no.juntoDe.id) || no.juntoDe; descer(no.filhos); descer(no.juntos); });
     carrinho.forEach(l => descer(l.nos));
   }
 
-  return { abrir, temPorGravar, limpar, stockDisponivel, corrigir, exportarCarrinho, reporCarrinho };
+  // Recebe a peça de um orçamento (extras no formato de abrirBom, na unidade base); junta-se ao abrir a Nova venda.
+  const receber = p => { pedido = p; };
+
+  return { abrir, temPorGravar, emCorrecao: () => !!corr, aGravar: () => aGravar, esperar: () => Promise.resolve(emCurso).catch(() => {}), limpar, receber, stockDisponivel, corrigir, exportarCarrinho, reporCarrinho };
 })();
 
 /* ---------- Painel do gestor (só leitura; desenho como o mockup aceite) ---------- */
@@ -5672,7 +6607,8 @@ const Definicoes = (() => {
     const plano = cp.pendente && cp.pendente.plano;
     const conf = plano && el('div', { class: 'd-conf' }, el('span', { class: 'd-resumo' },
         el('span', { class: 'd-linha' }, 'Vai substituir: ' + resumoCopia(plano.substituir)),
-        plano.esvaziar.length ? el('span', { class: 'd-linha' }, 'Vão ficar vazios: ' + plano.esvaziar.map(semJson).join(', ')) : null),
+        plano.esvaziar.length ? el('span', { class: 'd-linha' }, 'Vão ficar vazios: ' + plano.esvaziar.map(semJson).join(', ')) : null,
+        plano.manter.some(n => n === 'orcamentos.json' || n === 'custos_base.json') ? el('span', { class: 'd-linha' }, 'Mantêm-se os orçamentos e os Custos Base atuais (não vêm na cópia).') : null),
       el('span', { class: 'acoes' },
         el('button', { class: 'btn sec', type: 'button', disabled: cp.ocupado, onclick: () => { cp.pendente = null; redesenharCopia(); } }, 'Cancelar'),
         el('button', { class: 'btn', type: 'button', disabled: cp.ocupado, onclick: reporEscolhida }, cp.ocupado ? 'A repor…' : 'Repor')));
@@ -5782,6 +6718,7 @@ const Definicoes = (() => {
     // Redesenha só os ecrãs que dependem das regras e não perdem trabalho por gravar (a Nova venda mantém o carrinho);
     // Entradas e Artigos e BOM mostram os valores novos na próxima abertura.
     if (['Painel', 'Stock', 'Vendas'].includes(sessao.ecra)) mostrarApp(sessao.ecra, sessao.sub);
+    else if (sessao.sub === 'Orçamentos') Orcamentos.abrir();      // «Rever Preço» depende da Variação de Preços
   }
 
   async function abrir() {

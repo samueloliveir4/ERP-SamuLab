@@ -4,7 +4,7 @@
 // Outros ficheiros da app: rede primeiro, cache se falhar. Scripts de CDN (e letra do Google Fonts): cache primeiro.
 // Nunca toca em pedidos ao Dropbox (login, API, ficheiros): vão sempre direto à rede, sem cache.
 // Todos os caminhos são relativos: a app é servida numa subpasta (GitHub Pages: /<repo>/).
-const CACHE = 'samulab-v4';      // mudar o nome apaga as caches antigas (activate)
+const CACHE = 'samulab-v5';      // mudar o nome apaga as caches antigas (activate)
 const ESPERA_REDE_MS = 4000;
 const LOCAIS = ['./', './index.html', './manifest.webmanifest', './icone.png', './logo-verde.png', './logo-branco.png'];
 const CDN = [
