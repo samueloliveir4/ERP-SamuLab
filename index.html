@@ -239,7 +239,16 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
 .escolha input { width: 100%; }
 .itens > .escolha input { height: 28px; font-size: 13px; padding: 0 8px; }
 .filtros > .escolha { flex: 0 1 360px; }
-.escolha input::placeholder { color: var(--on-dark); opacity: 1; }
+/* Filtros e totais dos históricos (Vendas e Entradas). */
+.filtros.hist { gap: 12px 16px; align-items: end; }
+.filtros.hist .campo { width: 176px; }
+.filtros.hist .campo.largo { width: 280px; }
+.filtros.hist :is(.campo > input, .campo > select) { width: 100%; }
+.filtros.hist :is(.check, .lnk) { min-height: 40px; }
+.hist-lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.resumo-hist { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 14px; color: var(--muted); }
+.resumo-hist b { color: var(--on-dark); }
+.itens > .escolha input::placeholder, .filtros > .escolha input::placeholder { color: var(--on-dark); opacity: 1; }
 .escolha input:focus::placeholder { color: var(--muted); }
 .escolha ul { position: absolute; z-index: 5; top: calc(100% + 2px); left: 0; right: 0; max-height: 264px; overflow-y: auto; margin: 0; padding: 0; list-style: none;
   border: 1px solid var(--foco); background: var(--surface-card); font-size: 13px; }
@@ -529,6 +538,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde-escuro);
   .p-linhas .vals { grid-template-columns: 56px 104px; column-gap: 8px; }
   .artigos, .ficha, .bom, .vendas, .painel { grid-template-columns: minmax(0, 1fr); }
   .stock .filtros .campo { width: 100%; }
+  .filtros.hist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filtros.hist .campo { width: auto; } .filtros.hist .lnk { justify-self: start; }
+  .filtros.hist :is(.campo.largo, .check) { width: auto; grid-column: 1 / -1; }
   .item { grid-template-columns: 18px minmax(0, 1fr) 64px 52px; grid-template-areas: "visto nome nome nome" ". acoes qtd un" ". extra extra extra"; }
   .item .tag-alt { display: none; }      /* sem espaço: o botão («Tirar alternativo», «Tirar artigo») já o diz */
   .item.alt, .itens > .escolha { margin-left: 12px; }
@@ -2107,6 +2119,7 @@ $('btnEntrar').onclick = async () => {
 
 function terminarSessao() {
   for (const d of document.querySelectorAll('dialog[open]')) d.close();      // pop-ups abertos (Definições, detalhe…) fecham
+  for (const f of Object.values(filtrosHist)) Object.assign(f, filtroVazio());
   sessao = null; gravarSessao(null); apagarRepor(); mostrarEntrar();
 }
 $('btnSair').onclick = async () => {
@@ -3032,55 +3045,7 @@ const Artigos = (() => {
     return [...ok.filter(a => a.ativo), ...ok.filter(a => !a.ativo)]
       .sort((x, y) => (!x.ativo - !y.ativo) || x.nome.localeCompare(y.nome, 'pt'));
   }
-  // Procura: sem acentos nem maiúsculas, «x» encontra «×»; as palavras podem vir por qualquer ordem.
-  const paraProcurar = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/×/g, 'x');
-  let nSeletor = 0;
-  // Escolher um artigo escrevendo (nome ou código): setas e Enter, ou clique. Só uma opção da lista conta;
-  // o texto por escolher apaga-se ao sair do campo.
-  function seletor(rotuloTxt, opcoes, aoEscolher) {
-    const idLista = 'escolha' + (++nSeletor);
-    const ul = el('ul', { id: idLista, role: 'listbox', 'aria-label': rotuloTxt, hidden: true });
-    const inp = el('input', { type: 'text', placeholder: rotuloTxt, autocomplete: 'off', role: 'combobox', 'aria-label': rotuloTxt,
-      'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': idLista });
-    const todas = opcoes.map(o => ({ o, chave: paraProcurar(`${o.nome} ${o.codigo || ''}`) }));
-    let vistas = [], ativa = -1;
-    const marcar = i => {
-      ativa = i;
-      [...ul.children].forEach((li, k) => { if (vistas.length) li.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
-      if (i < 0) return inp.removeAttribute('aria-activedescendant');
-      inp.setAttribute('aria-activedescendant', ul.children[i].id);
-      const li = ul.children[i];      // desloca só a lista, nunca a página
-      if (li.offsetTop < ul.scrollTop) ul.scrollTop = li.offsetTop;
-      else if (li.offsetTop + li.offsetHeight > ul.scrollTop + ul.clientHeight) ul.scrollTop = li.offsetTop + li.offsetHeight - ul.clientHeight;
-    };
-    const fechar = () => { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); marcar(-1); };
-    const escolher = o => { inp.value = ''; fechar(); aoEscolher(o.id); };
-    const abrirLista = () => {
-      const palavras = paraProcurar(inp.value).split(/\s+/).filter(Boolean), estavaFechada = ul.hidden;
-      vistas = todas.filter(t => palavras.every(p => t.chave.includes(p))).map(t => t.o);
-      ul.replaceChildren(...(vistas.length ? vistas.map((o, i) => el('li', { id: `${idLista}-${i}`, role: 'option', onclick: () => escolher(o), onmousemove: () => ativa !== i && marcar(i) },
-        o.nome + (o.ativo ? '' : ' (descontinuado)'))) : [el('li', { class: 'vazio' }, 'Nenhum artigo.')]));
-      ul.hidden = false; ul.scrollTop = 0; inp.setAttribute('aria-expanded', 'true');
-      marcar(palavras.length && vistas.length ? 0 : -1);      // a escrever, o Enter escolhe o primeiro
-      if (estavaFechada) ul.scrollIntoView({ block: 'nearest' });
-    };
-    ul.addEventListener('mousedown', e => e.preventDefault());      // clicar na lista (ou na barra) não tira o foco do campo
-    inp.addEventListener('focus', abrirLista);
-    inp.addEventListener('click', () => { if (ul.hidden) abrirLista(); });
-    inp.addEventListener('input', abrirLista);
-    inp.addEventListener('blur', () => { inp.value = ''; fechar(); });
-    inp.addEventListener('keydown', e => {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        if (ul.hidden) abrirLista();
-        if (!vistas.length) return;
-        const n = vistas.length, d = e.key === 'ArrowDown' ? 1 : -1;
-        marcar(ativa < 0 ? (d > 0 ? 0 : n - 1) : (ativa + d + n) % n);
-      } else if (e.key === 'Enter') { e.preventDefault(); if (!ul.hidden && ativa >= 0) escolher(vistas[ativa]); }
-      else if (e.key === 'Escape' && !ul.hidden) { e.preventDefault(); inp.value = ''; fechar(); }
-    });
-    return el('div', { class: 'escolha' }, inp, ul);
-  }
+  const seletor = escolhaArtigo;
   function recusarCiclo(pai, filhoId) {
     erroBom = `Não é possível: «${pai.nome}» já faz parte de «${porId(filhoId).nome}».`;
     desenharFicha();
@@ -3265,6 +3230,153 @@ const fsinal = (n, u) => (n > 0 ? '+' : '') + fq(n, u);
 const fdata = iso => { const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
 const fpct = (m, t) => t ? fmt(m / t * 100, 1, 1) + ' %' : '—';      // margem ÷ total líquido; total 0 → «—»
 const fdataTs = ts => { const d = new Date(ts); return `${dois(d.getDate())}/${dois(d.getMonth() + 1)}/${d.getFullYear()}`; };
+
+/* ---------- escolher um artigo a escrever (BOM e filtros) ---------- */
+// Procura: sem acentos nem maiúsculas, «x» encontra «×»; as palavras podem vir por qualquer ordem.
+const paraProcurar = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/×/g, 'x');
+let nSeletor = 0;
+// Escolher um artigo escrevendo (nome ou código): setas e Enter, ou clique. Só uma opção da lista conta;
+// o texto por escolher apaga-se ao sair do campo. Com `aoEscrever(texto)` (filtros) o texto fica no campo e conta por si:
+// a lista só ajuda a escolher um artigo certo. `id`, `valor` e `dica` = id, texto inicial e placeholder do campo.
+function escolhaArtigo(rotuloTxt, opcoes, aoEscolher, { aoEscrever = null, id, valor = '', dica = rotuloTxt } = {}) {
+  const idLista = 'escolha' + (++nSeletor);
+  const ul = el('ul', { id: idLista, role: 'listbox', 'aria-label': rotuloTxt, hidden: true });
+  const inp = el('input', { type: 'text', id, value: valor, placeholder: dica, autocomplete: 'off', role: 'combobox', 'aria-label': rotuloTxt,
+    'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': idLista });
+  const todas = opcoes.map(o => ({ o, chave: paraProcurar(`${o.nome} ${o.codigo || ''}`) }));
+  let vistas = [], ativa = -1;
+  const marcar = i => {
+    ativa = i;
+    [...ul.children].forEach((li, k) => { if (vistas.length) li.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+    if (i < 0) return inp.removeAttribute('aria-activedescendant');
+    inp.setAttribute('aria-activedescendant', ul.children[i].id);
+    const li = ul.children[i];      // desloca só a lista, nunca a página
+    if (li.offsetTop < ul.scrollTop) ul.scrollTop = li.offsetTop;
+    else if (li.offsetTop + li.offsetHeight > ul.scrollTop + ul.clientHeight) ul.scrollTop = li.offsetTop + li.offsetHeight - ul.clientHeight;
+  };
+  const fechar = () => { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); marcar(-1); };
+  const limpar = () => { if (!aoEscrever) inp.value = ''; };
+  const escolher = o => { inp.value = aoEscrever ? o.nome : ''; fechar(); aoEscolher(o.id); };
+  const abrirLista = () => {
+    const palavras = paraProcurar(inp.value).split(/\s+/).filter(Boolean), estavaFechada = ul.hidden;
+    vistas = todas.filter(t => palavras.every(p => t.chave.includes(p))).map(t => t.o);
+    ul.replaceChildren(...(vistas.length ? vistas.map((o, i) => el('li', { id: `${idLista}-${i}`, role: 'option', onclick: () => escolher(o), onmousemove: () => ativa !== i && marcar(i) },
+      o.nome + (o.ativo ? '' : ' (descontinuado)'))) : [el('li', { class: 'vazio' }, 'Nenhum artigo.')]));
+    ul.hidden = false; ul.scrollTop = 0; inp.setAttribute('aria-expanded', 'true');
+    marcar(!aoEscrever && palavras.length && vistas.length ? 0 : -1);      // a escrever, o Enter escolhe o primeiro (num filtro, fica o texto)
+    if (estavaFechada) ul.scrollIntoView({ block: 'nearest' });
+  };
+  ul.addEventListener('mousedown', e => e.preventDefault());      // clicar na lista (ou na barra) não tira o foco do campo
+  inp.addEventListener('focus', abrirLista);
+  inp.addEventListener('click', () => { if (ul.hidden) abrirLista(); });
+  inp.addEventListener('input', () => { if (inp === document.activeElement || !aoEscrever) abrirLista(); aoEscrever?.(inp.value); });
+  inp.addEventListener('blur', () => { limpar(); fechar(); });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (ul.hidden) abrirLista();
+      if (!vistas.length) return;
+      const n = vistas.length, d = e.key === 'ArrowDown' ? 1 : -1;
+      marcar(ativa < 0 ? (d > 0 ? 0 : n - 1) : (ativa + d + n) % n);
+    } else if (e.key === 'Enter') { e.preventDefault(); if (!ul.hidden && ativa >= 0) escolher(vistas[ativa]); else if (aoEscrever) fechar(); }
+    else if (e.key === 'Escape' && !ul.hidden) { e.preventDefault(); limpar(); fechar(); }
+  });
+  return el('div', { class: 'escolha' }, inp, ul);
+}
+
+/* ---------- filtros dos históricos (Vendas e Entradas) ---------- */
+// artigoId = artigo escolhido na lista; senão conta o texto `artigo`. bom = nas vendas, procurar também no que a BOM gastou.
+const filtroVazio = () => ({ artigoId: null, artigo: '', cliente: '', tipo: '', periodo: 'tudo', de: '', ate: '', estado: '', bom: true });
+const filtrosHist = { vendas: filtroVazio(), entradas: filtroVazio() };      // mantêm-se ao mudar de ecrã; limpam-se ao sair da sessão
+const palavrasDe = t => paraProcurar(t).split(/\s+/).filter(Boolean);
+const filtroAtivo = f => { const v = filtroVazio(); return Object.keys(v).some(k => k !== 'de' && k !== 'ate' && k !== 'artigo' && f[k] !== v[k]) || palavrasDe(f.artigo).length > 0; };
+/** Pura. Limites do período do filtro ({ de, ate }, inclusivos; vazio = sem limite) ou { erro }. */
+function periodoDoFiltro(f, hojeISO) {
+  if (f.periodo === 'tudo') return { de: '', ate: '' };
+  if (f.periodo !== 'custom') return periodoPreset(f.periodo, hojeISO);
+  return f.de && f.ate && f.de > f.ate ? { erro: 'A data inicial é posterior à final.' } : { de: f.de, ate: f.ate };
+}
+const noFiltroData = (x, p) => (!p.de || x.data >= p.de) && (!p.ate || x.data <= p.ate);
+// null sem filtro de artigo; senão (artigo, texto a mais onde também se procura) → passa?
+function filtroDeArtigo(f) {
+  if (f.artigoId) return a => a?.id === f.artigoId;
+  const ps = palavrasDe(f.artigo);
+  if (!ps.length) return null;
+  return (a, mais = '') => { const t = paraProcurar(`${a?.nome || ''} ${a?.codigo || ''} ${mais}`); return ps.every(p => t.includes(p)); };
+}
+/** Pura. { lista, erro?, n, anuladas, total, artigo?, qtd, medio }: totais sem anuladas; artigo/qtd/medio só quando o filtro dá um único artigo (na base). */
+function filtrarEntradas(entradas, f, artigoDe, hojeISO) {
+  const p = periodoDoFiltro(f, hojeISO), casa = filtroDeArtigo(f);
+  if (p.erro) return { lista: [], erro: p.erro };
+  const lista = entradas.filter(e => { const a = artigoDe(e.artigo_id);
+    return noFiltroData(e, p) && (!f.estado || (f.estado === 'anuladas') === !!e.anulada) && (!f.tipo || a?.tipo === f.tipo) && (!casa || casa(a)); });
+  const ok = lista.filter(e => !e.anulada), ids = new Set(ok.map(e => e.artigo_id));
+  const qtd = r6(ok.reduce((s, e) => s + e.quantidade, 0));
+  return { lista, n: ok.length, anuladas: lista.length - ok.length,
+    total: r2(ok.reduce((s, e) => s + r2((e.quantidade_registo ?? e.quantidade) * (e.preco_registo ?? e.preco_unitario)), 0)),
+    artigo: casa && ids.size === 1 ? artigoDe([...ids][0]) || null : null, qtd, medio: qtd ? ok.reduce((s, e) => s + e.quantidade * e.preco_unitario, 0) / qtd : null };
+}
+/** Pura. { lista, erro?, n, anuladas, incompletas, total, artigo?, vendida, gasta }: totais só das vendas que contam (nem anuladas nem incompletas). */
+function filtrarVendas(vendas, f, artigoDe, loteDe, hojeISO) {
+  const p = periodoDoFiltro(f, hojeISO), casa = filtroDeArtigo(f), cli = palavrasDe(f.cliente), digitos = f.cliente.replace(/[\s+]/g, '');
+  if (p.erro) return { lista: [], erro: p.erro };
+  const ids = new Set(), r = { lista: [], n: 0, anuladas: 0, incompletas: 0, total: 0, artigo: null, vendida: 0, gasta: 0 };
+  for (const v of vendas) {
+    const estado = v.anulada ? 'anuladas' : v.lote_valido ? 'validas' : 'incompletas';
+    if (!noFiltroData(v, p) || (f.estado && f.estado !== estado)) continue;
+    if (cli.length) {
+      const t = paraProcurar(`${v.cliente_nome || ''} ${v.cliente_telemovel || ''}`);
+      if (!cli.every(x => t.includes(x)) && !(/^\d+$/.test(digitos) && String(v.cliente_telemovel || '').replace(/\D/g, '').includes(digitos))) continue;
+    }
+    const doArtigo = [];      // { id, vendida, gasta } do que esta venda tem do artigo procurado
+    if (casa) {
+      for (const l of linhasDoLote(v, v.vs_venda_linhas || [])) {
+        if (l.lote_usado_id) { const lt = loteDe(l.lote_usado_id); if (!f.artigoId && casa(null, `${lt?.codigo || ''} ${lt?.descricao || ''} ${l.descricao || ''}`)) doArtigo.push({ id: 'U' + l.lote_usado_id, vendida: 1, gasta: 0 }); continue; }
+        const a = artigoDe(l.artigo_id);
+        if (casa(a, l.descricao || '')) doArtigo.push({ id: l.artigo_id, vendida: l.quantidade, gasta: 0 });
+        if (f.bom && a?.tipo === 'assembly') for (const c of l.vs_venda_consumos || [])
+          if (c.material_id !== l.artigo_id && casa(artigoDe(c.material_id))) doArtigo.push({ id: c.material_id, vendida: 0, gasta: c.quantidade });
+      }
+      if (!doArtigo.length) continue;
+    }
+    r.lista.push(v);
+    if (estado !== 'validas') { r[estado]++; continue; }
+    r.n++; r.total += resumoVenda(v, artigoDe).total;
+    for (const x of doArtigo) { ids.add(x.id); r.vendida += x.vendida; r.gasta += x.gasta; }
+  }
+  r.total = r2(r.total); r.vendida = r6(r.vendida); r.gasta = r6(r.gasta);
+  if (ids.size === 1) r.artigo = artigoDe([...ids][0]) || null;
+  return r;
+}
+// Barra dos filtros. `p` = prefixo dos ids; `ids` = artigos que aparecem no histórico; `aoMudar` redesenha só a tabela,
+// `redesenhar` o ecrã todo (Limpar filtros).
+function barraFiltros(qual, p, artigos, ids, aoMudar, redesenhar) {
+  const f = filtrosHist[qual], vendas = qual === 'vendas';
+  const limpar = el('button', { class: 'lnk', type: 'button', id: p + 'Limpar', onclick: () => { Object.assign(f, filtroVazio()); redesenhar(); $(p + 'Artigo')?.focus({ preventScroll: true }); $(p + 'Artigo')?.blur(); } }, 'Limpar filtros');
+  const mudou = () => { datas.forEach(d => { d.hidden = f.periodo !== 'custom'; }); limpar.hidden = !filtroAtivo(f); aoMudar(); };
+  const campo = (txt, id, c, cls = '') => el('div', { class: 'campo ' + cls }, el('label', { class: 'label', for: id }, txt), c);
+  const lista = (id, chave, opcoes) => { const s = el('select', { id }, opcoes.map(([v, t]) => el('option', { value: v, selected: v === f[chave] }, t)));
+    s.addEventListener('change', () => { f[chave] = s.value; mudou(); }); return s; };
+  const texto = (id, chave, props) => { const i = el('input', { id, value: f[chave], autocomplete: 'off', ...props });
+    i.addEventListener('input', () => { f[chave] = i.value; mudou(); }); return i; };
+  const opcoes = artigos.filter(a => ids.has(a.id)).sort((x, y) => (!x.ativo - !y.ativo) || x.nome.localeCompare(y.nome, 'pt'));
+  const artigo = escolhaArtigo('Artigo', opcoes, id => { f.artigoId = id; f.artigo = opcoes.find(a => a.id === id).nome; mudou(); },
+    { id: p + 'Artigo', valor: f.artigo, dica: 'Nome ou código', aoEscrever: t => { f.artigoId = null; f.artigo = t; mudou(); } });
+  const datas = [campo('De', p + 'De', texto(p + 'De', 'de', { type: 'date' })), campo('Até', p + 'Ate', texto(p + 'Ate', 'ate', { type: 'date' }))];
+  datas.forEach(d => { d.hidden = f.periodo !== 'custom'; }); limpar.hidden = !filtroAtivo(f);
+  const chkBom = vendas && el('input', { type: 'checkbox', id: p + 'Bom', checked: f.bom, onchange: e => { f.bom = e.target.checked; mudou(); } });
+  return el('div', { class: 'filtros hist' },
+    campo('Artigo', p + 'Artigo', artigo, 'largo'),
+    vendas ? campo('Cliente', p + 'Cliente', texto(p + 'Cliente', 'cliente', { placeholder: 'Nome ou contacto' }))
+      : campo('Tipo', p + 'Tipo', lista(p + 'Tipo', 'tipo', [['', 'Todos'], ...Object.entries(NOME_TIPO).filter(([t]) => t !== 'assembly')])),
+    campo('Estado', p + 'Estado', lista(p + 'Estado', 'estado', [['', 'Todas'], ['validas', 'Válidas'], ...(vendas ? [['incompletas', 'Incompletas']] : []), ['anuladas', 'Anuladas']])),
+    campo('Período', p + 'Periodo', lista(p + 'Periodo', 'periodo', [['tudo', 'Desde o início'], ['30d', 'Últimos 30 dias'], ['3m', 'Últimos 3 meses'], ['12m', 'Últimos 12 meses'], ['ano', 'Este ano'], ['custom', 'Datas à escolha']])),
+    ...datas,
+    chkBom && el('label', { class: 'check' }, chkBom, 'incluir componentes da BOM'), limpar);
+}
+// Linha de totais por cima da tabela: pares [rótulo, valor].
+const resumoFiltro = pares => el('div', { class: 'resumo-hist', role: 'status' }, pares.filter(Boolean).map(([t, v]) => el('span', {}, t + ' ', el('b', {}, v))));
+const foraDosTotais = (...xs) => { const t = xs.filter(([n]) => n).map(([n, um, varios]) => `${n} ${n === 1 ? um : varios}`).join(', '); return t && ['Fora dos totais:', t]; };
 
 window.Entradas = (() => {
   const NAO_CARREGOU = 'Não foi possível carregar. Tentar novamente.';
@@ -3509,7 +3621,18 @@ window.Entradas = (() => {
       : el('span', { class: 'acoes' },
           el('button', { class: 'lnk', type: 'button', onclick: () => corrigir(e, { aoGravar: () => { msgHist = 'Correção gravada.'; abrirHistorico(false); } }) }, 'corrigir'),
           el('button', { class: 'lnk', type: 'button', onclick: () => mudarEstado(e, true) }, 'anular'));
-    $('ecraEntradas').replaceChildren(ok, er, historico.length ? tabelaEntradas(historico, { acao, larguraAcao: '200px' }) : el('div', { class: 'vazio' }, 'Ainda não há entradas.'));
+    if (!historico.length) { $('ecraEntradas').replaceChildren(ok, er, el('div', { class: 'vazio' }, 'Ainda não há entradas.')); return; }
+    const caixaTab = el('div', { class: 'hist-lista', id: 'heLista' });
+    const redesenharTab = () => {
+      const r = filtrarEntradas(historico, filtrosHist.entradas, id => artigos.find(a => a.id === id), hoje());
+      if (r.erro) return caixaTab.replaceChildren(el('div', { class: 'erro', role: 'alert' }, r.erro));
+      const u = r.artigo?.unidade;
+      caixaTab.replaceChildren(resumoFiltro([['Entradas', String(r.n)], r.artigo && ['Quantidade', fq(r.qtd, u)], r.artigo && r.medio != null && ['Preço médio', fp(r.medio, u)], ['Total', fmt(r.total, 2, 2) + ' €'],
+        foraDosTotais([r.anuladas, 'anulada', 'anuladas'])]),
+        r.lista.length ? tabelaEntradas(r.lista, { acao, larguraAcao: '200px' }) : el('div', { class: 'vazio' }, 'Nenhuma entrada com estes filtros.'));
+    };
+    $('ecraEntradas').replaceChildren(ok, er, barraFiltros('entradas', 'he', artigos, new Set(historico.map(e => e.artigo_id)), redesenharTab, desenharHistorico), caixaTab);
+    redesenharTab();
   }
   function mostrarErroHistorico(txt) {
     if (!(sessao?.ecra === 'Entradas' && sessao.sub === 'Histórico')) return;
@@ -4255,9 +4378,8 @@ window.Vendas = (() => {
       const nos = reabre ? arvoreVenda(na.id, bom, porId) : l.nos;
       const gravado = na.id === l.artigo ? (l.consumosGravados || l.gravadoRef) : null;
       fechar();
-      // «voltar» no «Confirmar BOM» deixa a linha como estava; os extras de uma linha ainda não gravada mantêm-se (são totais),
-      // os de uma linha gravada vêm em «Gravado antes»
-      const extras = na.id === l.artigo && !l.consumosGravados ? (l.extras || []) : [];
+      // «voltar» no «Confirmar BOM» deixa a linha como estava; os extras mantêm-se (são totais)
+      const extras = na.id !== l.artigo ? [] : gravado ? extrasGravados(gravado) : l.extras || [];
       abrirBom({ artigo: na, qReg: dados.quantidadeRegisto, unidade: dados.unidade, nos, extras, excluir: l.chave, gravado,
         onOk: (n, ex) => { if (na.id !== l.artigo) desligarVariante(l); Object.assign(l, dados, { nos: n, extras: ex, consumosGravados: null, qBaseGravada: null, precisaBom: false, gravadoRef: null }); desenharNova(); } });
     };
@@ -4328,7 +4450,7 @@ window.Vendas = (() => {
           el('td', { class: 'ac' }, el('span', { class: 'acoes' },
             el('button', { class: 'lnk', type: 'button', onclick: () => editarLinha(l) }, 'editar'),
             el('button', { class: 'lnk', type: 'button', onclick: () => remover(l) }, 'remover'),
-            ass && l.consumosGravados && el('button', { class: 'lnk', type: 'button', onclick: () => reconfirmar(l) }, 'alterar BOM'),
+            ass && !r.pendente && el('button', { class: 'lnk', type: 'button', onclick: () => reconfirmar(l) }, 'alterar BOM'),
             ass && !a.personalizada && !l.variante_de && el('button', { class: 'lnk', type: 'button', onclick: () => variante(l) }, '+ variante'))));
       })),
       el('tfoot', {}, el('tr', {}, el('td', { class: 'n', colspan: 3 }, 'Bruto'), el('td', { class: 'n', id: 'bruto' }, fe(brutoDoCarrinho())), el('td', { colspan: 2 })))));
@@ -4361,10 +4483,15 @@ window.Vendas = (() => {
       carrinho.splice(i + 1, 0, nova); msgOk = ''; desenharNova();
     } });
   }
-  // Pronto para a Tarefa 5 («alterar BOM» e vendas incompletas): a partir da BOM atual (preferenciais).
+  // Componentes acrescentados numa linha gravada, prontos para o pop-up (na unidade base).
+  const extrasGravados = gravado => (gravado || []).filter(c => c.origem.startsWith('extra: ') && porId(c.material_id))
+    .map(c => ({ material_id: c.material_id, quantidade: c.quantidade, unidade_registo: porId(c.material_id).unidade, quantidade_registo: c.quantidade }));
+  // «alterar BOM»: linha ainda não gravada → como foi confirmada; linha gravada ou incompleta → BOM atual (preferenciais)
+  // + os componentes que tinham sido acrescentados.
   function reconfirmar(l) {
-    const a = porId(l.artigo);
-    abrirBom({ artigo: a, qReg: l.quantidadeRegisto, unidade: l.unidade, nos: arvoreVenda(a.id, bom, porId), excluir: l.chave, gravado: l.consumosGravados || l.gravadoRef,
+    const a = porId(l.artigo), gravado = l.consumosGravados || l.gravadoRef;
+    abrirBom({ artigo: a, qReg: l.quantidadeRegisto, unidade: l.unidade, nos: gravado || !l.nos ? arvoreVenda(a.id, bom, porId) : l.nos,
+      extras: gravado ? extrasGravados(gravado) : l.extras || [], excluir: l.chave, gravado,
       onOk: (n, ex) => { Object.assign(l, { nos: n, extras: ex, consumosGravados: null, qBaseGravada: null, precisaBom: false, gravadoRef: null }); msgOk = ''; desenharNova(); } });
   }
 
@@ -4482,7 +4609,7 @@ window.Vendas = (() => {
     dlg.replaceChildren(...[
       el('h3', {}, `${fmt(qReg, 0, 3)}${unidade === 'un' ? '' : ' ' + unidade} × ${artigo.nome}`),
       el('p', { class: 'sub' }, 'Componentes que a venda gasta, com as quantidades já multiplicadas pela quantidade vendida. É possível trocar pelo alternativo ou mudar a quantidade (0 = não gasta). Os componentes acrescentados («+ acrescentar componente») são um total para a quantidade vendida.'),
-      gravado && gravado.length ? el('div', { class: 'aviso' }, el('b', {}, 'Gravado antes (para referência):'),
+      gravado && gravado.some(c => !c.origem.startsWith('extra: ')) ? el('div', { class: 'aviso' }, el('b', {}, 'Gravado antes (para referência):'),
         el('ul', {}, gravado.map(c => el('li', {}, `${c.origem}: ${fq(c.quantidade, porId(c.material_id)?.unidade || '')}`)))) : null,
       corpo, erro,
       el('div', { class: 'acoes-form' }, el('button', { class: 'btn', type: 'button', id: 'bomOk', onclick: confirmar }, 'Confirmar'),
@@ -4750,9 +4877,9 @@ window.Vendas = (() => {
     const cab = ['Data', 'Cliente', 'Contacto', 'Artigos', 'Total', ...(g ? ['Margem Bruta do Produto'] : []), 'Vendedor', 'Estado', ''];
     const nums = new Set(['Total', 'Margem Bruta do Produto']);
     const quieto = fn => e => { e.stopPropagation(); fn(); };
-    const tab = historico.length ? el('div', { class: 'tabela' }, el('table', { class: 'ajusta', id: 'tHist', style: minimoTabela(cols) }, colgroup(cols),
+    const tabela = lista => el('div', { class: 'tabela' }, el('table', { class: 'ajusta', id: 'tHist', style: minimoTabela(cols) }, colgroup(cols),
       el('thead', {}, el('tr', {}, cab.map(c => el('th', { class: nums.has(c) ? 'n' : '' }, c)))),
-      el('tbody', {}, historico.map(v => {
+      el('tbody', {}, lista.map(v => {
         const k = resumoVenda(v, porId, loteDe), est = estadoDaVenda(v);
         return el('tr', { class: 'clicavel' + (v.anulada ? ' anulada' : ''), ...abreDetalhe(v) },
           el('td', {}, fdata(v.data)), el('td', { title: v.cliente_nome }, v.cliente_nome || '—'), el('td', { title: v.cliente_telemovel }, v.cliente_telemovel || '—'),
@@ -4762,8 +4889,20 @@ window.Vendas = (() => {
             podeCorrigir(v) && el('button', { class: 'lnk', type: 'button', onclick: quieto(() => corrigir(v)) }, 'corrigir'),
             g && !v.anulada && el('button', { class: 'lnk', type: 'button', onclick: quieto(() => mudarEstado(v, true)) }, 'anular'),
             g && v.anulada && el('button', { class: 'lnk', type: 'button', onclick: quieto(() => mudarEstado(v, false)) }, 'desfazer anulação'))));
-      })))) : el('div', { class: 'vazio' }, 'Ainda não há vendas.');
-    caixa().replaceChildren(ok, er, tab);
+      }))));
+    if (!historico.length) { caixa().replaceChildren(ok, er, el('div', { class: 'vazio' }, 'Ainda não há vendas.')); return; }
+    const caixaTab = el('div', { class: 'hist-lista', id: 'hvLista' });
+    const redesenharTab = () => {
+      const fl = filtrosHist.vendas, r = filtrarVendas(historico, fl, porId, loteDe, hoje());
+      if (r.erro) return caixaTab.replaceChildren(el('div', { class: 'erro', role: 'alert' }, r.erro));
+      const u = r.artigo?.unidade, comArtigo = !!filtroDeArtigo(fl);      // com artigo, o total da venda inteira enganava (tem outros artigos)
+      caixaTab.replaceChildren(resumoFiltro([['Vendas', String(r.n)], r.artigo && ['Quantidade vendida', fq(r.vendida, u)], r.artigo && fl.bom && ['Gasta em BOM', fq(r.gasta, u)], !comArtigo && ['Total', fe(r.total)],
+        foraDosTotais([r.anuladas, 'anulada', 'anuladas'], [r.incompletas, 'incompleta', 'incompletas'])]),
+        r.lista.length ? tabela(r.lista) : el('div', { class: 'vazio' }, 'Nenhuma venda com estes filtros.'));
+    };
+    const ids = new Set(historico.flatMap(v => (v.vs_venda_linhas || []).flatMap(l => [l.artigo_id, ...(l.vs_venda_consumos || []).map(c => c.material_id)])));
+    caixa().replaceChildren(ok, er, barraFiltros('vendas', 'hv', artigos, ids, redesenharTab, desenharHistorico), caixaTab);
+    redesenharTab();
   }
   async function abrirHistorico(mostrarCarga = true) {
     if (!noHistorico()) return;
